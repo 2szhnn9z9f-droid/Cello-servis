@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cello Oto Servis" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Cello Oto Servis</title>
+  <link id="app-icon" rel="apple-touch-icon" />
+  <link id="manifest-link" rel="manifest" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242e;
+      --border: #2b313e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --orange: #f59e0b;
+      --orange-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); cursor: pointer; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--red); }
+
+    .period-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+    .period-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .period-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 19px; font-weight: 800; }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-orange { color: var(--orange); }
+
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .act-btn { border: none; border-radius: 12px; padding: 13px 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .btn-income { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .btn-credit { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(245,158,11,0.3); }
+    .btn-expense { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+    .inline-form { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .inline-form.open { display: block; }
+    .form-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 6px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 11px; border-radius: 10px; font-size: 15px; outline: none; }
+    .submit-btn { width: 100%; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; color: #fff; }
+    .bg-green { background: var(--green); }
+    .bg-orange { background: var(--orange); color: #111; }
+    .bg-red { background: var(--red); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
+    .tab-btn { flex: 1; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .tx-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tx-left { flex: 1; min-width: 0; }
+    .tx-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .plate-badge { background: #fff; color: #111; font-weight: 800; font-size: 11px; padding: 2px 6px; border-radius: 4px; border-left: 4px solid #1d4ed8; }
+    .tx-cat { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 12px; color: var(--muted); }
+    .tx-right { text-align: right; }
+    .tx-amount { font-size: 15px; font-weight: 800; }
+    .del-btn { background: none; border: none; color: var(--muted); font-size: 12px; margin-top: 4px; cursor: pointer; text-decoration: underline; }
+    .collect-btn { background: var(--green); color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-top: 5px; cursor: pointer; }
+
+    .search-box { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px; text-transform: uppercase; }
+    .plate-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .backup-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .backup-btn { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-bottom: 8px; cursor: pointer; }
+    .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Cello Oto Servis</h1>
+    <div class="sync-badge" onclick="syncFromCloud()">
+      <span id="sync-dot" class="dot"></span>
+      <span id="sync-text">Bağlanıyor...</span>
+    </div>
+  </header>
+
+  <div class="period-bar">
+    <button class="period-btn active" onclick="setPeriod('month', this)">Bu Ay</button>
+    <button class="period-btn" onclick="setPeriod('lastMonth', this)">Geçen Ay</button>
+    <button class="period-btn" onclick="setPeriod('all', this)">Tüm Zamanlar</button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="stat-label">Peşin Gelir</div>
+      <div class="stat-val c-green" id="stat-income">0 ₺</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Toplam Gider</div>
+      <div class="stat-val c-red" id="stat-expense">0 ₺</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Net Kasa</div>
+      <div class="stat-val" id="stat-net">0 ₺</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Bekleyen Veresiye</div>
+      <div class="stat-val c-orange" id="stat-credit">0 ₺</div>
+    </div>
+  </div>
+
+  <div class="action-grid">
+    <button class="act-btn btn-income" onclick="openForm('income')">
+      <span>+ Peşin Gelir</span>
+    </button>
+    <button class="act-btn btn-credit" onclick="openForm('credit')">
+      <span>+ Veresiye Ekle</span>
+    </button>
+    <button class="act-btn btn-expense" onclick="openForm('expense')">
+      <span>- Gider Ekle</span>
+    </button>
+  </div>
+
+  <!-- PEŞİN GELİR FORMU -->
+  <div id="form-income" class="inline-form">
+    <div class="form-title">
+      <span class="c-green">Peşin Gelir Ekle</span>
+      <button class="close-btn" onclick="closeForms()">×</button>
+    </div>
+    <div class="field">
+      <label>İşlem Türü</label>
+      <select id="inc-cat">
+        <option value="Boyasız Göçük Düzeltme">Boyasız Göçük Düzeltme (PDR)</option>
+        <option value="Kaporta Onarım">Kaporta Onarım</option>
+        <option value="Pasta Cila">Pasta Cila</option>
+        <option value="Seramik Kaplama">Seramik Kaplama</option>
+        <option value="Diğer İşlem">Diğer İşlem</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Araç Plakası</label>
+      <input type="text" id="inc-plate" placeholder="Örn: 02 CEL 02" style="text-transform:uppercase" />
+    </div>
+    <div class="field">
+      <label>Müşteri / Açıklama</label>
+      <input type="text" id="inc-note" placeholder="Örn: Ahmet Bey - Sağ kapı göçük" />
+    </div>
+    <div class="field">
+      <label>Tutar (₺)</label>
+      <input type="number" id="inc-amount" inputmode="decimal" placeholder="0" />
+    </div>
+    <button class="submit-btn bg-green" onclick="saveTransaction('income')">Peşin Geliri Kaydet</button>
+  </div>
+
+  <!-- VERESİYE FORMU -->
+  <div id="form-credit" class="inline-form">
+    <div class="form-title">
+      <span class="c-orange">Veresiye Kaydı Ekle</span>
+      <button class="close-btn" onclick="closeForms()">×</button>
+    </div>
+    <div class="field">
+      <label>Yapılan İşlem</label>
+      <select id="crd-cat">
+        <option value="Boyasız Göçük Düzeltme">Boyasız Göçük Düzeltme (PDR)</option>
+        <option value="Kaporta Onarım">Kaporta Onarım</option>
+        <option value="Pasta Cila">Pasta Cila</option>
+        <option value="Seramik Kaplama">Seramik Kaplama</option>
+        <option value="Diğer İşlem">Diğer İşlem</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Araç Plakası</label>
+      <input type="text" id="crd-plate" placeholder="Örn: 02 ABC 123" style="text-transform:uppercase" />
+    </div>
+    <div class="field">
+      <label>Müşteri / Galeri Adı & Not</label>
+      <input type="text" id="crd-note" placeholder="Örn: Mehmet Usta - Haftaya ödenecek" />
+    </div>
+    <div class="field">
+      <label>Alacak Tutarı (₺)</label>
+      <input type="number" id="crd-amount" inputmode="decimal" placeholder="0" />
+    </div>
+    <button class="submit-btn bg-orange" onclick="saveTransaction('credit')">Veresiyeye Kaydet</button>
+  </div>
+
+  <!-- GİDER FORMU -->
+  <div id="form-expense" class="inline-form">
+    <div class="form-title">
+      <span class="c-red">Gider Ekle</span>
+      <button class="close-btn" onclick="closeForms()">×</button>
+    </div>
+    <div class="field">
+      <label>Gider Kategorisi</label>
+      <select id="exp-cat">
+        <option value="Malzeme & Sarf (Pasta/Zımpara/Seramik)">Malzeme & Sarf (Pasta/Zımpara/Seramik)</option>
+        <option value="Kalfa / Çırak Yevmiye">Kalfa / Çırak Yevmiye</option>
+        <option value="Dükkân Kirası">Dükkân Kirası</option>
+        <option value="Elektrik / Su / İnternet">Elektrik / Su / İnternet</option>
+        <option value="Yemek & Çay">Yemek & Çay</option>
+        <option value="Takım & Ekipman">Takım & Ekipman</option>
+        <option value="Diğer Gider">Diğer Gider</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Açıklama</label>
+      <input type="text" id="exp-note" placeholder="Örn: 3M pasta ve keçe alındı" />
+    </div>
+    <div class="field">
+      <label>Tutar (₺)</label>
+      <input type="number" id="exp-amount" inputmode="decimal" placeholder="0" />
+    </div>
+    <button class="submit-btn bg-red" onclick="saveTransaction('expense')">Gideri Kaydet</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('all', this)">Hareketler</button>
+    <button class="tab-btn" onclick="switchTab('credits', this)">Veresiyeler</button>
+    <button class="tab-btn" onclick="switchTab('plates', this)">Plaka Geçmişi</button>
+    <button class="tab-btn" onclick="switchTab('backup', this)">Yedekle</button>
+  </div>
+
+  <div id="tab-all" class="section active">
+    <div id="tx-list"></div>
+  </div>
+
+  <div id="tab-credits" class="section">
+    <div id="credit-list"></div>
+  </div>
+
+  <div id="tab-plates" class="section">
+    <input type="text" id="plate-search" class="search-box" placeholder="Plaka ara (Örn: 02 CEL 02)..." oninput="renderPlates()" />
+    <div id="plate-chips" class="plate-chips"></div>
+    <div id="plate-results"></div>
+  </div>
+
+  <div id="tab-backup" class="section">
+    <div class="backup-card">
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Tüm kayıtlar Firebase bulut veritabanında ortak tutulur. Yine de telefonunuza dosya olarak yedek alabilirsiniz.
+      </p>
+      <button class="backup-btn" onclick="syncFromCloud()">Buluttan Şimdi Yenile</button>
+      <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
+      <button class="backup-btn" onclick="document.getElementById('import-file').click()">Yedek Yükle (JSON)</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://cello-app-a1150-default-rtdb.firebaseio.com/transactions.json";
+    const CACHE_KEY = "cello_cloud_cache_v1";
+    let transactions = [];
+    let currentPeriod = "month";
+
+    (function setupPWA() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0f1115";
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 18;
+      ctx.strokeRect(24, 24, 464, 464);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 88px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CELLO", 256, 235);
+      ctx.fillStyle = "#ef4444";
+      ctx.font = "800 44px sans-serif";
+      ctx.fillText("OTO SERVİS", 256, 305);
+      const iconUrl = canvas.toDataURL("image/png");
+      document.getElementById("app-icon").href = iconUrl;
+
+      const manifest = {
+        name: "Cello Oto Servis",
+        short_name: "Cello Servis",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0f1115",
+        theme_color: "#0f1115",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      document.getElementById("manifest-link").href = URL.createObjectURL(blob);
+    })();
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("sync-dot");
+      const label = document.getElementById("sync-text");
+      dot.className = "dot " + state;
+      label.textContent = text;
+    }
+
+    async function syncFromCloud() {
+      setSyncStatus("", "Eşitleniyor...");
+      try {
+        const res = await fetch(DB_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("Bağlantı hatası");
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          transactions = Object.keys(data).map(key => ({ ...data[key], fbKey: key }));
+          transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+        } else {
+          transactions = [];
+        }
+        localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
+        setSyncStatus("online", "Canlı Ortak Kasa");
+        renderAll();
+      } catch (err) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) transactions = JSON.parse(cached);
+        setSyncStatus("offline", "Çevrimdışı Önbellek");
+        renderAll();
+      }
+    }
+
+    async function pushToCloud(newItem) {
+      setSyncStatus("", "Kaydediliyor...");
+      try {
+        const res = await fetch(DB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newItem)
+        });
+        if (!res.ok) throw new Error("Kayıt hatası");
+        await syncFromCloud();
+      } catch (err) {
+        alert("İnternet bağlantısı olmadığı için buluta yazılamadı. Bağlantıyı kontrol edip tekrar deneyin.");
+        setSyncStatus("offline", "Bağlantı Yok");
+      }
+    }
+
+    function openForm(type) {
+      closeForms();
+      document.getElementById("form-" + type).classList.add("open");
+    }
+
+    function closeForms() {
+      document.querySelectorAll(".inline-form").forEach(f => f.classList.remove("open"));
+    }
+
+    async function saveTransaction(type) {
+      let cat = "", plate = "", note = "", amount = 0;
+      if (type === "income") {
+        cat = document.getElementById("inc-cat").value;
+        plate = document.getElementById("inc-plate").value.trim().toUpperCase();
+        note = document.getElementById("inc-note").value.trim();
+        amount = parseFloat(document.getElementById("inc-amount").value);
+      } else if (type === "credit") {
+        cat = document.getElementById("crd-cat").value;
+        plate = document.getElementById("crd-plate").value.trim().toUpperCase();
+        note = document.getElementById("crd-note").value.trim();
+        amount = parseFloat(document.getElementById("crd-amount").value);
+      } else {
+        cat = document.getElementById("exp-cat").value;
+        note = document.getElementById("exp-note").value.trim();
+        amount = parseFloat(document.getElementById("exp-amount").value);
+      }
+
+      if (!amount || amount <= 0) {
+        alert("Lütfen geçerli bir tutar girin.");
+        return;
+      }
+
+      const item = {
+        id: Date.now().toString(),
+        type,
+        category: cat,
+        plate,
+        note,
+        amount,
+        date: new Date().toISOString()
+      };
+
+      closeForms();
+      document.querySelectorAll(".inline-form input").forEach(i => i.value = "");
+      await pushToCloud(item);
+    }
+
+    async function collectCredit(fbKey) {
+      if (!confirm("Bu veresiye tahsil edildi olarak kasaya eklensin mi?")) return;
+      setSyncStatus("", "Güncelleniyor...");
+      try {
+        const url = `https://cello-app-a1150-default-rtdb.firebaseio.com/transactions/${fbKey}.json`;
+        await fetch(url, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "income", date: new Date().toISOString() })
+        });
+        await syncFromCloud();
+      } catch (e) {
+        alert("Güncelleme başarısız, internetinizi kontrol edin.");
+      }
+    }
+
+    async function deleteTx(fbKey) {
+      if (!confirm("Bu kaydı hem sizin hem ortağınızın ekranından silmek istediğinize emin misiniz?")) return;
+      setSyncStatus("", "Siliniyor...");
+      try {
+        const url = `https://cello-app-a1150-default-rtdb.firebaseio.com/transactions/${fbKey}.json`;
+        await fetch(url, { method: "DELETE" });
+        await syncFromCloud();
+      } catch (e) {
+        alert("Silme başarısız, internetinizi kontrol edin.");
+      }
+    }
+
+    function setPeriod(period, btn) {
+      currentPeriod = period;
+      document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      if (tab === "plates") renderPlates();
+    }
+
+    function filterByPeriod(list) {
+      const now = new Date();
+      return list.filter(t => {
+        if (currentPeriod === "all") return true;
+        const d = new Date(t.date);
+        if (currentPeriod === "month") {
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }
+        if (currentPeriod === "lastMonth") {
+          const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          return d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear();
+        }
+        return true;
+      });
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString("tr-TR") + " ₺";
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function renderAll() {
+      const filtered = filterByPeriod(transactions);
+      let income = 0, expense = 0, credit = 0;
+
+      filtered.forEach(t => {
+        if (t.type === "income") income += Number(t.amount);
+        if (t.type === "expense") expense += Number(t.amount);
+      });
+
+      const allCredits = transactions.filter(t => t.type === "credit");
+      allCredits.forEach(t => credit += Number(t.amount));
+
+      document.getElementById("stat-income").textContent = formatMoney(income);
+      document.getElementById("stat-expense").textContent = formatMoney(expense);
+      const net = income - expense;
+      const netEl = document.getElementById("stat-net");
+      netEl.textContent = formatMoney(net);
+      netEl.className = "stat-val " + (net >= 0 ? "c-green" : "c-red");
+      document.getElementById("stat-credit").textContent = formatMoney(credit);
+
+      const listEl = document.getElementById("tx-list");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">Bu dönemde henüz kayıt yok.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(t => {
+          const color = t.type === "income" ? "c-green" : (t.type === "credit" ? "c-orange" : "c-red");
+          const sign = t.type === "expense" ? "-" : "+";
+          const plateHtml = t.plate ? `<span class="plate-badge">${t.plate}</span>` : "";
+          const badgeText = t.type === "credit" ? " (Veresiye)" : "";
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-top">${plateHtml}<span class="tx-cat">${t.category}${badgeText}</span></div>
+                <div class="tx-sub">${t.note || "Açıklama yok"} • ${formatDate(t.date)}</div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amount ${color}">${sign}${formatMoney(t.amount)}</div>
+                <button class="del-btn" onclick="deleteTx('${t.fbKey}')">Sil</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const crdEl = document.getElementById("credit-list");
+      if (allCredits.length === 0) {
+        crdEl.innerHTML = `<div class="empty">Bekleyen veresiye alacağı yok.</div>`;
+      } else {
+        crdEl.innerHTML = allCredits.map(t => `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-top">${t.plate ? `<span class="plate-badge">${t.plate}</span>` : ""}<span class="tx-cat">${t.category}</span></div>
+              <div class="tx-sub">${t.note || "Müşteri bilgisi yok"} • ${formatDate(t.date)}</div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount c-orange">${formatMoney(t.amount)}</div>
+              <button class="collect-btn" onclick="collectCredit('${t.fbKey}')">Tahsil Edildi</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderPlates() {
+      const q = document.getElementById("plate-search").value.trim().toUpperCase();
+      const plates = [...new Set(transactions.map(t => t.plate).filter(Boolean))];
+      document.getElementById("plate-chips").innerHTML = plates.map(p =>
+        `<span class="chip" onclick="document.getElementById('plate-search').value='${p}'; renderPlates();">${p}</span>`
+      ).join("");
+
+      const resEl = document.getElementById("plate-results");
+      if (!q) {
+        resEl.innerHTML = `<div class="empty">Geçmişini görmek için plaka yazın veya yukarıdan seçin.</div>`;
+        return;
+      }
+      const matches = transactions.filter(t => (t.plate || "").includes(q));
+      if (matches.length === 0) {
+        resEl.innerHTML = `<div class="empty">Bu plakaya ait kayıt bulunamadı.</div>`;
+        return;
+      }
+      resEl.innerHTML = matches.map(t => {
+        const color = t.type === "income" ? "c-green" : "c-orange";
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-top"><span class="plate-badge">${t.plate}</span><span class="tx-cat">${t.category}</span></div>
+              <div class="tx-sub">${t.note || ""} • ${formatDate(t.date)}</div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${color}">${formatMoney(t.amount)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(transactions, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `cello-oto-servis-yedek-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    async function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const imported = JSON.parse(text);
+      if (!Array.isArray(imported)) return alert("Geçersiz yedek dosyası.");
+      for (const item of imported) {
+        delete item.fbKey;
+        await pushToCloud(item);
+      }
+      alert("Yedek buluta aktarıldı.");
+    }
+
+    syncFromCloud();
+    setInterval(syncFromCloud, 10000);
+  </script>
+</body>
+</html>
