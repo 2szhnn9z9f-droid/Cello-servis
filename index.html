@@ -63,6 +63,20 @@
       0% { opacity: 1; transform: scale(1); filter: blur(0px); }
       100% { opacity: 0; transform: scale(1.08); filter: blur(8px); }
     }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* SESSİZ OTOMATİK GÜNCELLEME EKRANI */
+    #auto-updating-overlay {
+      position: fixed; inset: 0; background: #0f1115; z-index: 10000;
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    }
+    #auto-updating-overlay.show { display: flex; }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid var(--border);
+      border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
 
     /* PIN KİLİT EKRANI */
     #lock-screen {
@@ -121,19 +135,6 @@
     .key-btn:active { background: var(--red-bg); border-color: var(--red); transform: scale(0.9); }
     .key-btn.action-key { font-size: 13px; color: var(--muted); }
     #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
-
-    /* GÜNCELLEME BİLDİRİM ÇUBUĞU */
-    #update-banner {
-      display: none; background: var(--blue); color: #fff; padding: 10px 12px;
-      border-radius: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
-      justify-content: space-between; align-items: center; gap: 8px;
-      animation: fadeSlideDown 0.4s ease both;
-    }
-    #update-banner.show { display: flex; }
-    #update-banner button {
-      background: #fff; color: var(--blue); border: none; padding: 6px 10px;
-      border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
 
     /* ANA EKRAN GİRİŞ ANİMASYONLARI */
     .app-reveal header { animation: fadeSlideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -220,6 +221,13 @@
 </head>
 <body>
 
+  <!-- SESSİZ OTOMATİK GÜNCELLEME EKRANI -->
+  <div id="auto-updating-overlay">
+    <div class="spinner"></div>
+    <div style="font-size:15px; font-weight:800;">Yeni Sürüm Yükleniyor...</div>
+    <div style="font-size:12px; color:var(--muted);">Cello Oto Servis güncelleniyor</div>
+  </div>
+
   <!-- ANİMASYONLU 4 HANELİ GİRİŞ KİLİT EKRANI -->
   <div id="lock-screen">
     <div class="lock-badge-box">
@@ -249,15 +257,9 @@
     <div id="lock-msg"></div>
   </div>
 
-  <!-- OTOMATİK GÜNCELLEME BİLDİRİMİ -->
-  <div id="update-banner">
-    <span>Yeni uygulama güncellemesi yüklendi!</span>
-    <button onclick="forceAppUpdate()">Şimdi Yenile</button>
-  </div>
-
   <div id="main-app">
     <header>
-      <h1>Cello Oto Servis <span class="ver-tag" id="ver-label">v3.1</span></h1>
+      <h1>Cello Oto Servis <span class="ver-tag" id="ver-label">v3.2</span></h1>
       <div class="header-right">
         <div class="sync-badge" onclick="syncFromCloud()">
           <span id="sync-dot" class="dot"></span>
@@ -465,9 +467,9 @@
       <div class="backup-card">
         <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Uygulama & Bulut Yönetimi</div>
         <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Arayüz güncellendiğinde ana ekrandan silmeden yenilemek için aşağıdaki butonu kullanabilirsiniz.
+          Uygulama her açılışta yeni sürümü otomatik denetler ve sessizce günceller.
         </p>
-        <button class="backup-btn" style="border-color:var(--green); color:var(--green);" onclick="forceAppUpdate()">Arayüz Güncellemesini Kontrol Et & Yenile</button>
+        <button class="backup-btn" style="border-color:var(--green); color:var(--green);" onclick="silentAutoUpdate(true)">Şimdi Güncelle & Yenile</button>
         <button class="backup-btn" onclick="syncFromCloud()">Buluttan Verileri Yenile</button>
         <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
         <button class="backup-btn" onclick="document.getElementById('import-file').click()">Yedek Yükle (JSON)</button>
@@ -477,63 +479,71 @@
   </div>
 
   <script>
-    const APP_VERSION = "v3.1";
+    const APP_VERSION = "v3.2";
     const BASE_DB = "https://cello-app-a1150-default-rtdb.firebaseio.com";
     const TX_URL = BASE_DB + "/transactions.json";
     const PIN_URL = BASE_DB + "/settings/pin.json";
     const CACHE_KEY = "cello_cloud_cache_v3";
     const PIN_CACHE_KEY = "cello_pin_cache_v1";
     const SESSION_KEY = "cello_unlocked_session";
-    const SW_CODE_HASH_KEY = "cello_sw_code_hash";
+    const RELOAD_GUARD_KEY = "cello_reload_ts";
 
     let transactions = [];
     let currentPeriod = "month";
     let activePin = localStorage.getItem(PIN_CACHE_KEY) || "1453";
     let enteredPin = "";
+    let isUpdatingNow = false;
 
     document.getElementById("ver-label").textContent = APP_VERSION;
 
-    // OTOMATİK ARAYÜZ GÜNCELLEME MOTORU
-    async function checkForNewUI(manual = false) {
+    // HİÇ SORMADAN OTOMATİK GÜNCELLEME MOTORU
+    async function silentAutoUpdate(forceManual = false) {
+      if (isUpdatingNow) return;
       if (!navigator.onLine) {
-        if (manual) alert("İnternet bağlantısı yok, güncelleme kontrol edilemedi.");
+        if (forceManual) alert("İnternet bağlantısı yok.");
         return;
       }
+      // Sonsuz yenileme döngüsünü önlemek için son 8 saniye içinde yenilendiyse dur
+      const lastReload = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
+      if (!forceManual && Date.now() - lastReload < 8000) return;
+
       try {
         const cleanUrl = window.location.href.split("?")[0].split("#")[0];
-        const res = await fetch(cleanUrl + "?nocache=" + Date.now(), {
+        const res = await fetch(cleanUrl + "?vcheck=" + Date.now(), {
           cache: "no-store",
-          headers: { "Cache-Control": "no-cache" }
+          headers: {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache"
+          }
         });
         if (!res.ok) return;
         const freshHtml = await res.text();
-        const prevLen = localStorage.getItem(SW_CODE_HASH_KEY);
-        const currentLen = String(freshHtml.length) + "_" + freshHtml.slice(0, 140);
+        const verMatch = freshHtml.match(/const\s+APP_VERSION\s*=\s*"([^"]+)"/);
+        const remoteVersion = verMatch ? verMatch[1] : null;
+        const localDigest = document.documentElement.innerHTML.length;
+        const remoteDigest = freshHtml.length;
 
-        if (prevLen && prevLen !== currentLen) {
-          localStorage.setItem(SW_CODE_HASH_KEY, currentLen);
-          document.getElementById("update-banner").classList.add("show");
-          if (manual) forceAppUpdate();
-        } else {
-          localStorage.setItem(SW_CODE_HASH_KEY, currentLen);
-          if (manual) alert("Uygulamanız şu an en güncel sürümde (" + APP_VERSION + ").");
+        const hasNewVersion = (remoteVersion && remoteVersion !== APP_VERSION) || Math.abs(remoteDigest - localDigest) > 40;
+
+        if (hasNewVersion || forceManual) {
+          isUpdatingNow = true;
+          sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+          document.getElementById("auto-updating-overlay").classList.add("show");
+
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+
+          setTimeout(() => {
+            window.location.replace(cleanUrl + "?v=" + Date.now());
+          }, 350);
         }
       } catch (e) {}
-    }
-
-    async function forceAppUpdate() {
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister()));
-        }
-      } catch (e) {}
-      const baseUrl = window.location.href.split("?")[0].split("#")[0];
-      window.location.replace(baseUrl + "?v=" + Date.now());
     }
 
     // PWA İkon ve Manifest
@@ -999,19 +1009,19 @@
 
     // Başlangıç Kontrolü
     (async function init() {
+      await silentAutoUpdate(false);
       await loadCloudPin();
       if (sessionStorage.getItem(SESSION_KEY) === "1") {
         document.getElementById("lock-screen").classList.add("hidden");
         triggerAppReveal();
       }
       syncFromCloud();
-      checkForNewUI(false);
       setInterval(syncFromCloud, 10000);
-      setInterval(() => checkForNewUI(false), 30000);
+      setInterval(() => silentAutoUpdate(false), 30000);
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
+          silentAutoUpdate(false);
           syncFromCloud();
-          checkForNewUI(false);
         }
       });
     })();
