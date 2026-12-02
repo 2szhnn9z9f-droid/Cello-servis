@@ -30,26 +30,96 @@
       --blue: #3b82f6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; overflow-x: hidden; }
+
+    /* KEYFRAME ANİMASYONLARI */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scalePop {
+      0% { opacity: 0; transform: scale(0.85); }
+      70% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); border-color: rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.85); border-color: #ef4444; }
+    }
+    @keyframes speedSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    @keyframes unlockExpand {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(1.08); filter: blur(8px); }
+    }
 
     /* PIN KİLİT EKRANI */
     #lock-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+      position: fixed; inset: 0; background: radial-gradient(circle at 50% 20%, #1c1619 0%, #0f1115 65%);
+      z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    #lock-screen.unlocking {
+      animation: unlockExpand 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
     }
     #lock-screen.hidden { display: none; }
-    .lock-logo { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
-    .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; text-align: center; }
-    .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
-    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); transition: 0.15s; }
-    .pin-dot.filled { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.5); }
-    .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
-    .key-btn {
-      height: 76px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer;
+
+    .lock-badge-box {
+      position: relative; overflow: hidden; border: 2px solid var(--red); border-radius: 14px;
+      padding: 12px 22px; margin-bottom: 14px; background: rgba(24, 27, 34, 0.85);
+      animation: fadeSlideDown 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, pulseGlow 2.6s infinite ease-in-out;
     }
-    .key-btn:active { background: var(--card-2); transform: scale(0.95); }
-    .key-btn.action-key { font-size: 14px; color: var(--muted); }
+    .lock-badge-box::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+      animation: speedSweep 2.8s infinite ease-in-out;
+    }
+    .lock-logo { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; text-align: center; }
+    .lock-logo span { color: var(--red); display: block; font-size: 12px; letter-spacing: 3px; margin-top: 2px; }
+    .lock-sub {
+      font-size: 13px; color: var(--muted); margin-bottom: 22px; text-align: center;
+      animation: fadeSlideDown 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pin-dots {
+      display: flex; gap: 16px; margin-bottom: 26px;
+      animation: fadeSlideDown 0.6s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pin-dots.shake { animation: shakeError 0.38s ease-in-out; }
+    .pin-dot {
+      width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s;
+    }
+    .pin-dot.filled {
+      background: var(--red); border-color: var(--red); transform: scale(1.22);
+      box-shadow: 0 0 12px rgba(239,68,68,0.7);
+    }
+    .pin-dot.success {
+      background: var(--green); border-color: var(--green); transform: scale(1.3);
+      box-shadow: 0 0 14px rgba(16,185,129,0.8);
+    }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 74px); gap: 14px;
+      animation: fadeSlideUp 0.65s 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .key-btn {
+      height: 74px; border-radius: 50%; background: rgba(24, 27, 34, 0.9); border: 1px solid var(--border);
+      color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .key-btn:active { background: var(--red-bg); border-color: var(--red); transform: scale(0.9); }
+    .key-btn.action-key { font-size: 13px; color: var(--muted); }
     #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
 
     /* GÜNCELLEME BİLDİRİM ÇUBUĞU */
@@ -57,6 +127,7 @@
       display: none; background: var(--blue); color: #fff; padding: 10px 12px;
       border-radius: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
       justify-content: space-between; align-items: center; gap: 8px;
+      animation: fadeSlideDown 0.4s ease both;
     }
     #update-banner.show { display: flex; }
     #update-banner button {
@@ -64,10 +135,21 @@
       border-radius: 6px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
+    /* ANA EKRAN GİRİŞ ANİMASYONLARI */
+    .app-reveal header { animation: fadeSlideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .period-bar { animation: fadeSlideUp 0.45s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .stat-card:nth-child(1) { animation: scalePop 0.45s 0.10s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .stat-card:nth-child(2) { animation: scalePop 0.45s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .stat-card:nth-child(3) { animation: scalePop 0.45s 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .stat-card:nth-child(4) { animation: scalePop 0.45s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .action-grid { animation: fadeSlideUp 0.45s 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .tabs { animation: fadeSlideUp 0.45s 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal #tab-all { animation: fadeSlideUp 0.45s 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
     /* ANA EKRAN */
     header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
     header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    .ver-tag { font-size: 10px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+    .ver-tag { font-size: 10px; color: var(--green); font-weight: 700; margin-left: 4px; background: var(--green-bg); padding: 2px 6px; border-radius: 6px; }
     .header-right { display: flex; align-items: center; gap: 8px; }
     .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); cursor: pointer; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
@@ -76,7 +158,7 @@
     .lock-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     .period-bar { display: flex; gap: 6px; margin-bottom: 14px; }
-    .period-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .period-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .period-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -88,13 +170,14 @@
     .c-orange { color: var(--orange); }
 
     .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .act-btn { border: none; border-radius: 12px; padding: 13px 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .act-btn { border: none; border-radius: 12px; padding: 13px 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform 0.12s; }
+    .act-btn:active { transform: scale(0.95); }
     .btn-income { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
     .btn-credit { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(245,158,11,0.3); }
     .btn-expense { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
 
     .inline-form { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
-    .inline-form.open { display: block; }
+    .inline-form.open { display: block; animation: fadeSlideDown 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .form-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 6px; }
     .field { margin-bottom: 10px; }
@@ -107,11 +190,11 @@
     .bg-blue { background: var(--blue); }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
-    .tab-btn { flex: 1; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab-btn { flex: 1; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
     .section { display: none; }
-    .section.active { display: block; }
+    .section.active { display: block; animation: fadeSlideUp 0.25s ease both; }
 
     .tx-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .tx-left { flex: 1; min-width: 0; }
@@ -137,9 +220,11 @@
 </head>
 <body>
 
-  <!-- 4 HANELİ GİRİŞ KİLİT EKRANI -->
+  <!-- ANİMASYONLU 4 HANELİ GİRİŞ KİLİT EKRANI -->
   <div id="lock-screen">
-    <div class="lock-logo">CELLO OTO SERVİS</div>
+    <div class="lock-badge-box">
+      <div class="lock-logo">CELLO<span>OTO SERVİS</span></div>
+    </div>
     <div class="lock-sub" id="lock-sub">Giriş yapmak için 4 haneli PIN kodunu girin</div>
     <div class="pin-dots" id="pin-dots">
       <div class="pin-dot"></div>
@@ -170,227 +255,229 @@
     <button onclick="forceAppUpdate()">Şimdi Yenile</button>
   </div>
 
-  <header>
-    <h1>Cello Oto Servis <span class="ver-tag" id="ver-label">v3.0</span></h1>
-    <div class="header-right">
-      <div class="sync-badge" onclick="syncFromCloud()">
-        <span id="sync-dot" class="dot"></span>
-        <span id="sync-text">Bağlanıyor...</span>
+  <div id="main-app">
+    <header>
+      <h1>Cello Oto Servis <span class="ver-tag" id="ver-label">v3.1</span></h1>
+      <div class="header-right">
+        <div class="sync-badge" onclick="syncFromCloud()">
+          <span id="sync-dot" class="dot"></span>
+          <span id="sync-text">Bağlanıyor...</span>
+        </div>
+        <button class="lock-icon-btn" onclick="lockApp()">Kilitle</button>
       </div>
-      <button class="lock-icon-btn" onclick="lockApp()">Kilitle</button>
-    </div>
-  </header>
+    </header>
 
-  <div class="period-bar">
-    <button class="period-btn active" onclick="setPeriod('month', this)">Bu Ay</button>
-    <button class="period-btn" onclick="setPeriod('lastMonth', this)">Geçen Ay</button>
-    <button class="period-btn" onclick="setPeriod('all', this)">Tüm Zamanlar</button>
-  </div>
+    <div class="period-bar">
+      <button class="period-btn active" onclick="setPeriod('month', this)">Bu Ay</button>
+      <button class="period-btn" onclick="setPeriod('lastMonth', this)">Geçen Ay</button>
+      <button class="period-btn" onclick="setPeriod('all', this)">Tüm Zamanlar</button>
+    </div>
 
-  <div class="summary-grid">
-    <div class="stat-card">
-      <div class="stat-label">Peşin Gelir</div>
-      <div class="stat-val c-green" id="stat-income">0 ₺</div>
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Peşin Gelir</div>
+        <div class="stat-val c-green" id="stat-income">0 ₺</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Toplam Gider</div>
+        <div class="stat-val c-red" id="stat-expense">0 ₺</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Net Kasa</div>
+        <div class="stat-val" id="stat-net">0 ₺</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Bekleyen Veresiye</div>
+        <div class="stat-val c-orange" id="stat-credit">0 ₺</div>
+      </div>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">Toplam Gider</div>
-      <div class="stat-val c-red" id="stat-expense">0 ₺</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Net Kasa</div>
-      <div class="stat-val" id="stat-net">0 ₺</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Bekleyen Veresiye</div>
-      <div class="stat-val c-orange" id="stat-credit">0 ₺</div>
-    </div>
-  </div>
 
-  <div class="action-grid">
-    <button class="act-btn btn-income" onclick="openForm('income')">
-      <span>+ Peşin Gelir</span>
-    </button>
-    <button class="act-btn btn-credit" onclick="openForm('credit')">
-      <span>+ Veresiye Ekle</span>
-    </button>
-    <button class="act-btn btn-expense" onclick="openForm('expense')">
-      <span>- Gider Ekle</span>
-    </button>
-  </div>
+    <div class="action-grid">
+      <button class="act-btn btn-income" onclick="openForm('income')">
+        <span>+ Peşin Gelir</span>
+      </button>
+      <button class="act-btn btn-credit" onclick="openForm('credit')">
+        <span>+ Veresiye Ekle</span>
+      </button>
+      <button class="act-btn btn-expense" onclick="openForm('expense')">
+        <span>- Gider Ekle</span>
+      </button>
+    </div>
 
-  <!-- PEŞİN GELİR FORMU -->
-  <div id="form-income" class="inline-form">
-    <div class="form-title">
-      <span class="c-green">Peşin Gelir Ekle</span>
-      <button class="close-btn" onclick="closeForms()">×</button>
-    </div>
-    <div class="field">
-      <label>İşlem Türü</label>
-      <select id="inc-cat">
-        <option value="Boyasız Göçük Düzeltme">Boyasız Göçük Düzeltme (PDR)</option>
-        <option value="Kaporta Onarım">Kaporta Onarım</option>
-        <option value="Pasta Cila">Pasta Cila</option>
-        <option value="Seramik Kaplama">Seramik Kaplama</option>
-        <option value="Diğer İşlem">Diğer İşlem</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Araç Plakası</label>
-      <input type="text" id="inc-plate" placeholder="Örn: 02 CEL 02" style="text-transform:uppercase" />
-    </div>
-    <div class="field">
-      <label>Müşteri / Açıklama</label>
-      <input type="text" id="inc-note" placeholder="Örn: Ahmet Bey - Sağ kapı göçük" />
-    </div>
-    <div class="field">
-      <label>Tutar (₺)</label>
-      <input type="number" id="inc-amount" inputmode="decimal" placeholder="0" />
-    </div>
-    <button class="submit-btn bg-green" onclick="saveTransaction('income')">Peşin Geliri Kaydet</button>
-  </div>
-
-  <!-- VERESİYE FORMU -->
-  <div id="form-credit" class="inline-form">
-    <div class="form-title">
-      <span class="c-orange">Veresiye Kaydı Ekle</span>
-      <button class="close-btn" onclick="closeForms()">×</button>
-    </div>
-    <div class="field">
-      <label>Yapılan İşlem</label>
-      <select id="crd-cat">
-        <option value="Boyasız Göçük Düzeltme">Boyasız Göçük Düzeltme (PDR)</option>
-        <option value="Kaporta Onarım">Kaporta Onarım</option>
-        <option value="Pasta Cila">Pasta Cila</option>
-        <option value="Seramik Kaplama">Seramik Kaplama</option>
-        <option value="Diğer İşlem">Diğer İşlem</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Araç Plakası</label>
-      <input type="text" id="crd-plate" placeholder="Örn: 02 ABC 123" style="text-transform:uppercase" />
-    </div>
-    <div class="field">
-      <label>Müşteri / Galeri Adı & Not</label>
-      <input type="text" id="crd-note" placeholder="Örn: Mehmet Usta - Haftaya ödenecek" />
-    </div>
-    <div class="field">
-      <label>Alacak Tutarı (₺)</label>
-      <input type="number" id="crd-amount" inputmode="decimal" placeholder="0" />
-    </div>
-    <button class="submit-btn bg-orange" onclick="saveTransaction('credit')">Veresiyeye Kaydet</button>
-  </div>
-
-  <!-- GİDER FORMU -->
-  <div id="form-expense" class="inline-form">
-    <div class="form-title">
-      <span class="c-red">Gider Ekle</span>
-      <button class="close-btn" onclick="closeForms()">×</button>
-    </div>
-    <div class="field">
-      <label>Gider Kategorisi</label>
-      <select id="exp-cat">
-        <option value="Malzeme & Sarf (Pasta/Zımpara/Seramik)">Malzeme & Sarf (Pasta/Zımpara/Seramik)</option>
-        <option value="Kalfa / Çırak Yevmiye">Kalfa / Çırak Yevmiye</option>
-        <option value="Dükkân Kirası">Dükkân Kirası</option>
-        <option value="Elektrik / Su / İnternet">Elektrik / Su / İnternet</option>
-        <option value="Yemek & Çay">Yemek & Çay</option>
-        <option value="Takım & Ekipman">Takım & Ekipman</option>
-        <option value="Diğer Gider">Diğer Gider</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Açıklama</label>
-      <input type="text" id="exp-note" placeholder="Örn: 3M pasta ve keçe alındı" />
-    </div>
-    <div class="field">
-      <label>Tutar (₺)</label>
-      <input type="number" id="exp-amount" inputmode="decimal" placeholder="0" />
-    </div>
-    <button class="submit-btn bg-red" onclick="saveTransaction('expense')">Gideri Kaydet</button>
-  </div>
-
-  <!-- KAYIT DÜZENLEME FORMU -->
-  <div id="form-edit" class="inline-form">
-    <div class="form-title">
-      <span style="color:var(--blue)">Kaydı Düzenle</span>
-      <button class="close-btn" onclick="closeForms()">×</button>
-    </div>
-    <input type="hidden" id="edit-fbkey" />
-    <div class="field">
-      <label>Kayıt Türü</label>
-      <select id="edit-type">
-        <option value="income">Peşin Gelir</option>
-        <option value="credit">Veresiye</option>
-        <option value="expense">Gider</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Kategori / İşlem</label>
-      <input type="text" id="edit-cat" />
-    </div>
-    <div class="field">
-      <label>Araç Plakası (Varsa)</label>
-      <input type="text" id="edit-plate" style="text-transform:uppercase" />
-    </div>
-    <div class="field">
-      <label>Müşteri / Açıklama</label>
-      <input type="text" id="edit-note" />
-    </div>
-    <div class="field">
-      <label>Tutar (₺)</label>
-      <input type="number" id="edit-amount" inputmode="decimal" />
-    </div>
-    <button class="submit-btn bg-blue" onclick="submitEdit()">Değişiklikleri Kaydet</button>
-  </div>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('all', this)">Hareketler</button>
-    <button class="tab-btn" onclick="switchTab('credits', this)">Veresiyeler</button>
-    <button class="tab-btn" onclick="switchTab('plates', this)">Plaka Geçmişi</button>
-    <button class="tab-btn" onclick="switchTab('backup', this)">Ayar & Yedek</button>
-  </div>
-
-  <div id="tab-all" class="section active">
-    <div id="tx-list"></div>
-  </div>
-
-  <div id="tab-credits" class="section">
-    <div id="credit-list"></div>
-  </div>
-
-  <div id="tab-plates" class="section">
-    <input type="text" id="plate-search" class="search-box" placeholder="Plaka ara (Örn: 02 CEL 02)..." oninput="renderPlates()" />
-    <div id="plate-chips" class="plate-chips"></div>
-    <div id="plate-results"></div>
-  </div>
-
-  <div id="tab-backup" class="section">
-    <div class="backup-card">
-      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Ortak Giriş Şifresi (PIN)</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Şifreyi değiştirdiğinizde hem sizin hem arkadaşınızın telefonunda yeni şifre geçerli olur. (Varsayılan: <b>1453</b>)
-      </p>
+    <!-- PEŞİN GELİR FORMU -->
+    <div id="form-income" class="inline-form">
+      <div class="form-title">
+        <span class="c-green">Peşin Gelir Ekle</span>
+        <button class="close-btn" onclick="closeForms()">×</button>
+      </div>
       <div class="field">
-        <input type="number" id="new-pin-input" inputmode="numeric" maxlength="4" placeholder="Yeni 4 haneli PIN (Örn: 0202)" />
+        <label>İşlem Türü</label>
+        <select id="inc-cat">
+          <option value="Boyasız Göçük Düzeltme">Boyasız Göçük Düzeltme (PDR)</option>
+          <option value="Kaporta Onarım">Kaporta Onarım</option>
+          <option value="Pasta Cila">Pasta Cila</option>
+          <option value="Seramik Kaplama">Seramik Kaplama</option>
+          <option value="Diğer İşlem">Diğer İşlem</option>
+        </select>
       </div>
-      <button class="backup-btn" style="background:var(--blue); border-color:var(--blue);" onclick="changeCloudPin()">Yeni PIN Şifresini Kaydet</button>
+      <div class="field">
+        <label>Araç Plakası</label>
+        <input type="text" id="inc-plate" placeholder="Örn: 02 CEL 02" style="text-transform:uppercase" />
+      </div>
+      <div class="field">
+        <label>Müşteri / Açıklama</label>
+        <input type="text" id="inc-note" placeholder="Örn: Ahmet Bey - Sağ kapı göçük" />
+      </div>
+      <div class="field">
+        <label>Tutar (₺)</label>
+        <input type="number" id="inc-amount" inputmode="decimal" placeholder="0" />
+      </div>
+      <button class="submit-btn bg-green" onclick="saveTransaction('income')">Peşin Geliri Kaydet</button>
     </div>
 
-    <div class="backup-card">
-      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Uygulama & Bulut Yönetimi</div>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Arayüz güncellendiğinde ana ekrandan silmeden yenilemek için aşağıdaki butonu kullanabilirsiniz.
-      </p>
-      <button class="backup-btn" style="border-color:var(--green); color:var(--green);" onclick="forceAppUpdate()">Arayüz Güncellemesini Kontrol Et & Yenile</button>
-      <button class="backup-btn" onclick="syncFromCloud()">Buluttan Verileri Yenile</button>
-      <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
-      <button class="backup-btn" onclick="document.getElementById('import-file').click()">Yedek Yükle (JSON)</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)" />
+    <!-- VERESİYE FORMU -->
+    <div id="form-credit" class="inline-form">
+      <div class="form-title">
+        <span class="c-orange">Veresiye Kaydı Ekle</span>
+        <button class="close-btn" onclick="closeForms()">×</button>
+      </div>
+      <div class="field">
+        <label>Yapılan İşlem</label>
+        <select id="crd-cat">
+          <option value="Boyasız Göçük Düzeltme">Boyasız Göçük Düzeltme (PDR)</option>
+          <option value="Kaporta Onarım">Kaporta Onarım</option>
+          <option value="Pasta Cila">Pasta Cila</option>
+          <option value="Seramik Kaplama">Seramik Kaplama</option>
+          <option value="Diğer İşlem">Diğer İşlem</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Araç Plakası</label>
+        <input type="text" id="crd-plate" placeholder="Örn: 02 ABC 123" style="text-transform:uppercase" />
+      </div>
+      <div class="field">
+        <label>Müşteri / Galeri Adı & Not</label>
+        <input type="text" id="crd-note" placeholder="Örn: Mehmet Usta - Haftaya ödenecek" />
+      </div>
+      <div class="field">
+        <label>Alacak Tutarı (₺)</label>
+        <input type="number" id="crd-amount" inputmode="decimal" placeholder="0" />
+      </div>
+      <button class="submit-btn bg-orange" onclick="saveTransaction('credit')">Veresiyeye Kaydet</button>
+    </div>
+
+    <!-- GİDER FORMU -->
+    <div id="form-expense" class="inline-form">
+      <div class="form-title">
+        <span class="c-red">Gider Ekle</span>
+        <button class="close-btn" onclick="closeForms()">×</button>
+      </div>
+      <div class="field">
+        <label>Gider Kategorisi</label>
+        <select id="exp-cat">
+          <option value="Malzeme & Sarf (Pasta/Zımpara/Seramik)">Malzeme & Sarf (Pasta/Zımpara/Seramik)</option>
+          <option value="Kalfa / Çırak Yevmiye">Kalfa / Çırak Yevmiye</option>
+          <option value="Dükkân Kirası">Dükkân Kirası</option>
+          <option value="Elektrik / Su / İnternet">Elektrik / Su / İnternet</option>
+          <option value="Yemek & Çay">Yemek & Çay</option>
+          <option value="Takım & Ekipman">Takım & Ekipman</option>
+          <option value="Diğer Gider">Diğer Gider</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Açıklama</label>
+        <input type="text" id="exp-note" placeholder="Örn: 3M pasta ve keçe alındı" />
+      </div>
+      <div class="field">
+        <label>Tutar (₺)</label>
+        <input type="number" id="exp-amount" inputmode="decimal" placeholder="0" />
+      </div>
+      <button class="submit-btn bg-red" onclick="saveTransaction('expense')">Gideri Kaydet</button>
+    </div>
+
+    <!-- KAYIT DÜZENLEME FORMU -->
+    <div id="form-edit" class="inline-form">
+      <div class="form-title">
+        <span style="color:var(--blue)">Kaydı Düzenle</span>
+        <button class="close-btn" onclick="closeForms()">×</button>
+      </div>
+      <input type="hidden" id="edit-fbkey" />
+      <div class="field">
+        <label>Kayıt Türü</label>
+        <select id="edit-type">
+          <option value="income">Peşin Gelir</option>
+          <option value="credit">Veresiye</option>
+          <option value="expense">Gider</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Kategori / İşlem</label>
+        <input type="text" id="edit-cat" />
+      </div>
+      <div class="field">
+        <label>Araç Plakası (Varsa)</label>
+        <input type="text" id="edit-plate" style="text-transform:uppercase" />
+      </div>
+      <div class="field">
+        <label>Müşteri / Açıklama</label>
+        <input type="text" id="edit-note" />
+      </div>
+      <div class="field">
+        <label>Tutar (₺)</label>
+        <input type="number" id="edit-amount" inputmode="decimal" />
+      </div>
+      <button class="submit-btn bg-blue" onclick="submitEdit()">Değişiklikleri Kaydet</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('all', this)">Hareketler</button>
+      <button class="tab-btn" onclick="switchTab('credits', this)">Veresiyeler</button>
+      <button class="tab-btn" onclick="switchTab('plates', this)">Plaka Geçmişi</button>
+      <button class="tab-btn" onclick="switchTab('backup', this)">Ayar & Yedek</button>
+    </div>
+
+    <div id="tab-all" class="section active">
+      <div id="tx-list"></div>
+    </div>
+
+    <div id="tab-credits" class="section">
+      <div id="credit-list"></div>
+    </div>
+
+    <div id="tab-plates" class="section">
+      <input type="text" id="plate-search" class="search-box" placeholder="Plaka ara (Örn: 02 CEL 02)..." oninput="renderPlates()" />
+      <div id="plate-chips" class="plate-chips"></div>
+      <div id="plate-results"></div>
+    </div>
+
+    <div id="tab-backup" class="section">
+      <div class="backup-card">
+        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Ortak Giriş Şifresi (PIN)</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Şifreyi değiştirdiğinizde hem sizin hem arkadaşınızın telefonunda yeni şifre geçerli olur. (Varsayılan: <b>1453</b>)
+        </p>
+        <div class="field">
+          <input type="number" id="new-pin-input" inputmode="numeric" maxlength="4" placeholder="Yeni 4 haneli PIN (Örn: 0202)" />
+        </div>
+        <button class="backup-btn" style="background:var(--blue); border-color:var(--blue);" onclick="changeCloudPin()">Yeni PIN Şifresini Kaydet</button>
+      </div>
+
+      <div class="backup-card">
+        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Uygulama & Bulut Yönetimi</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          Arayüz güncellendiğinde ana ekrandan silmeden yenilemek için aşağıdaki butonu kullanabilirsiniz.
+        </p>
+        <button class="backup-btn" style="border-color:var(--green); color:var(--green);" onclick="forceAppUpdate()">Arayüz Güncellemesini Kontrol Et & Yenile</button>
+        <button class="backup-btn" onclick="syncFromCloud()">Buluttan Verileri Yenile</button>
+        <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
+        <button class="backup-btn" onclick="document.getElementById('import-file').click()">Yedek Yükle (JSON)</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)" />
+      </div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = "v3.0";
+    const APP_VERSION = "v3.1";
     const BASE_DB = "https://cello-app-a1150-default-rtdb.firebaseio.com";
     const TX_URL = BASE_DB + "/transactions.json";
     const PIN_URL = BASE_DB + "/settings/pin.json";
@@ -406,7 +493,7 @@
 
     document.getElementById("ver-label").textContent = APP_VERSION;
 
-    // OTOMATİK ARAYÜZ GÜNCELLEME MOTORU (SİLMEDEN YENİLEME)
+    // OTOMATİK ARAYÜZ GÜNCELLEME MOTORU
     async function checkForNewUI(manual = false) {
       if (!navigator.onLine) {
         if (manual) alert("İnternet bağlantısı yok, güncelleme kontrol edilemedi.");
@@ -421,7 +508,7 @@
         if (!res.ok) return;
         const freshHtml = await res.text();
         const prevLen = localStorage.getItem(SW_CODE_HASH_KEY);
-        const currentLen = String(freshHtml.length) + "_" + freshHtml.slice(0, 120);
+        const currentLen = String(freshHtml.length) + "_" + freshHtml.slice(0, 140);
 
         if (prevLen && prevLen !== currentLen) {
           localStorage.setItem(SW_CODE_HASH_KEY, currentLen);
@@ -483,7 +570,7 @@
       document.getElementById("manifest-link").href = URL.createObjectURL(blob);
     })();
 
-    // PIN KİLİT SİSTEMİ
+    // PIN KİLİT SİSTEMİ & ANİMASYON GEÇİŞİ
     async function loadCloudPin() {
       try {
         const res = await fetch(PIN_URL + "?t=" + Date.now());
@@ -495,50 +582,74 @@
       } catch (e) {}
     }
 
-    function updatePinDots() {
+    function updatePinDots(isSuccess = false) {
       const dots = document.querySelectorAll("#pin-dots .pin-dot");
       dots.forEach((d, idx) => {
+        d.classList.remove("success");
         d.classList.toggle("filled", idx < enteredPin.length);
+        if (isSuccess && idx < 4) d.classList.add("success");
       });
+    }
+
+    function triggerAppReveal() {
+      const app = document.getElementById("main-app");
+      app.classList.remove("app-reveal");
+      void app.offsetWidth;
+      app.classList.add("app-reveal");
     }
 
     function pressPin(digit) {
       if (enteredPin.length >= 4) return;
       enteredPin += digit;
       document.getElementById("lock-msg").textContent = "";
-      updatePinDots();
+      document.getElementById("pin-dots").classList.remove("shake");
+      updatePinDots(false);
+
       if (enteredPin.length === 4) {
-        setTimeout(() => {
-          if (enteredPin === activePin) {
-            sessionStorage.setItem(SESSION_KEY, "1");
-            document.getElementById("lock-screen").classList.add("hidden");
-            enteredPin = "";
-            updatePinDots();
+        if (enteredPin === activePin) {
+          updatePinDots(true);
+          sessionStorage.setItem(SESSION_KEY, "1");
+          const lockEl = document.getElementById("lock-screen");
+          setTimeout(() => {
+            lockEl.classList.add("unlocking");
+            triggerAppReveal();
             syncFromCloud();
-          } else {
-            document.getElementById("lock-msg").textContent = "Hatalı PIN kodu, tekrar deneyin.";
+            setTimeout(() => {
+              lockEl.classList.add("hidden");
+              lockEl.classList.remove("unlocking");
+              enteredPin = "";
+              updatePinDots(false);
+            }, 430);
+          }, 160);
+        } else {
+          const dotsWrap = document.getElementById("pin-dots");
+          dotsWrap.classList.remove("shake");
+          void dotsWrap.offsetWidth;
+          dotsWrap.classList.add("shake");
+          document.getElementById("lock-msg").textContent = "Hatalı PIN kodu, tekrar deneyin.";
+          setTimeout(() => {
             enteredPin = "";
-            updatePinDots();
-          }
-        }, 120);
+            updatePinDots(false);
+          }, 350);
+        }
       }
     }
 
     function clearPin() {
       enteredPin = "";
       document.getElementById("lock-msg").textContent = "";
-      updatePinDots();
+      updatePinDots(false);
     }
 
     function backspacePin() {
       enteredPin = enteredPin.slice(0, -1);
-      updatePinDots();
+      updatePinDots(false);
     }
 
     function lockApp() {
       sessionStorage.removeItem(SESSION_KEY);
       enteredPin = "";
-      updatePinDots();
+      updatePinDots(false);
       document.getElementById("lock-screen").classList.remove("hidden");
     }
 
@@ -886,11 +997,12 @@
       alert("Yedek buluta aktarıldı.");
     }
 
-    // Başlangıç Kontrolü & Uygulama Ön Plana Gelince Otomatik Güncelleme Denetimi
+    // Başlangıç Kontrolü
     (async function init() {
       await loadCloudPin();
       if (sessionStorage.getItem(SESSION_KEY) === "1") {
         document.getElementById("lock-screen").classList.add("hidden");
+        triggerAppReveal();
       }
       syncFromCloud();
       checkForNewUI(false);
