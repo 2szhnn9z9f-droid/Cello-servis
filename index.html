@@ -28,13 +28,36 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; }
-    
+
+    /* PIN KİLİT EKRANI */
+    #lock-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    #lock-screen.hidden { display: none; }
+    .lock-logo { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; text-align: center; }
+    .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); transition: 0.15s; }
+    .pin-dot.filled { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.5); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
+    .key-btn {
+      height: 76px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer;
+    }
+    .key-btn:active { background: var(--card-2); transform: scale(0.95); }
+    .key-btn.action-key { font-size: 14px; color: var(--muted); }
+    #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
+
+    /* ANA EKRAN */
     header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
     header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); cursor: pointer; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.offline { background: var(--red); }
+    .lock-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
     .period-bar { display: flex; gap: 6px; margin-bottom: 14px; }
     .period-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -65,6 +88,7 @@
     .bg-green { background: var(--green); }
     .bg-orange { background: var(--orange); color: #111; }
     .bg-red { background: var(--red); }
+    .bg-blue { background: var(--blue); }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
     .tab-btn { flex: 1; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -81,25 +105,57 @@
     .tx-sub { font-size: 12px; color: var(--muted); }
     .tx-right { text-align: right; }
     .tx-amount { font-size: 15px; font-weight: 800; }
-    .del-btn { background: none; border: none; color: var(--muted); font-size: 12px; margin-top: 4px; cursor: pointer; text-decoration: underline; }
+    .tx-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 5px; }
+    .mini-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+    .mini-btn.del { color: var(--red); border-color: rgba(239,68,68,0.3); }
     .collect-btn { background: var(--green); color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-top: 5px; cursor: pointer; }
 
     .search-box { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px; text-transform: uppercase; }
     .plate-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .backup-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .backup-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .backup-btn { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-bottom: 8px; cursor: pointer; }
     .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
   </style>
 </head>
 <body>
 
+  <!-- 4 HANELİ GİRİŞ KİLİT EKRANI -->
+  <div id="lock-screen">
+    <div class="lock-logo">CELLO OTO SERVİS</div>
+    <div class="lock-sub" id="lock-sub">Giriş yapmak için 4 haneli PIN kodunu girin</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="keypad">
+      <button class="key-btn" onclick="pressPin('1')">1</button>
+      <button class="key-btn" onclick="pressPin('2')">2</button>
+      <button class="key-btn" onclick="pressPin('3')">3</button>
+      <button class="key-btn" onclick="pressPin('4')">4</button>
+      <button class="key-btn" onclick="pressPin('5')">5</button>
+      <button class="key-btn" onclick="pressPin('6')">6</button>
+      <button class="key-btn" onclick="pressPin('7')">7</button>
+      <button class="key-btn" onclick="pressPin('8')">8</button>
+      <button class="key-btn" onclick="pressPin('9')">9</button>
+      <button class="key-btn action-key" onclick="clearPin()">Temizle</button>
+      <button class="key-btn" onclick="pressPin('0')">0</button>
+      <button class="key-btn action-key" onclick="backspacePin()">Sil</button>
+    </div>
+    <div id="lock-msg"></div>
+  </div>
+
   <header>
     <h1>Cello Oto Servis</h1>
-    <div class="sync-badge" onclick="syncFromCloud()">
-      <span id="sync-dot" class="dot"></span>
-      <span id="sync-text">Bağlanıyor...</span>
+    <div class="header-right">
+      <div class="sync-badge" onclick="syncFromCloud()">
+        <span id="sync-dot" class="dot"></span>
+        <span id="sync-text">Bağlanıyor...</span>
+      </div>
+      <button class="lock-icon-btn" onclick="lockApp()">Kilitle</button>
     </div>
   </header>
 
@@ -231,11 +287,45 @@
     <button class="submit-btn bg-red" onclick="saveTransaction('expense')">Gideri Kaydet</button>
   </div>
 
+  <!-- KAYIT DÜZENLEME FORMU -->
+  <div id="form-edit" class="inline-form">
+    <div class="form-title">
+      <span style="color:var(--blue)">Kaydı Düzenle</span>
+      <button class="close-btn" onclick="closeForms()">×</button>
+    </div>
+    <input type="hidden" id="edit-fbkey" />
+    <div class="field">
+      <label>Kayıt Türü</label>
+      <select id="edit-type">
+        <option value="income">Peşin Gelir</option>
+        <option value="credit">Veresiye</option>
+        <option value="expense">Gider</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Kategori / İşlem</label>
+      <input type="text" id="edit-cat" />
+    </div>
+    <div class="field">
+      <label>Araç Plakası (Varsa)</label>
+      <input type="text" id="edit-plate" style="text-transform:uppercase" />
+    </div>
+    <div class="field">
+      <label>Müşteri / Açıklama</label>
+      <input type="text" id="edit-note" />
+    </div>
+    <div class="field">
+      <label>Tutar (₺)</label>
+      <input type="number" id="edit-amount" inputmode="decimal" />
+    </div>
+    <button class="submit-btn bg-blue" onclick="submitEdit()">Değişiklikleri Kaydet</button>
+  </div>
+
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('all', this)">Hareketler</button>
     <button class="tab-btn" onclick="switchTab('credits', this)">Veresiyeler</button>
     <button class="tab-btn" onclick="switchTab('plates', this)">Plaka Geçmişi</button>
-    <button class="tab-btn" onclick="switchTab('backup', this)">Yedekle</button>
+    <button class="tab-btn" onclick="switchTab('backup', this)">Ayar & Yedek</button>
   </div>
 
   <div id="tab-all" class="section active">
@@ -254,8 +344,20 @@
 
   <div id="tab-backup" class="section">
     <div class="backup-card">
-      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-        Tüm kayıtlar Firebase bulut veritabanında ortak tutulur. Yine de telefonunuza dosya olarak yedek alabilirsiniz.
+      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Ortak Giriş Şifresi (PIN)</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Şifreyi değiştirdiğinizde hem sizin hem arkadaşınızın telefonunda yeni şifre geçerli olur. (Varsayılan: <b>1453</b>)
+      </p>
+      <div class="field">
+        <input type="number" id="new-pin-input" inputmode="numeric" maxlength="4" placeholder="Yeni 4 haneli PIN (Örn: 0202)" />
+      </div>
+      <button class="backup-btn" style="background:var(--blue); border-color:var(--blue);" onclick="changeCloudPin()">Yeni PIN Şifresini Kaydet</button>
+    </div>
+
+    <div class="backup-card">
+      <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Bulut & Dosya Yedekleme</div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+        Kayıtlar bulutta canlı tutulur. İsterseniz telefonunuza yedek indirebilirsiniz.
       </p>
       <button class="backup-btn" onclick="syncFromCloud()">Buluttan Şimdi Yenile</button>
       <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
@@ -265,11 +367,19 @@
   </div>
 
   <script>
-    const DB_URL = "https://cello-app-a1150-default-rtdb.firebaseio.com/transactions.json";
-    const CACHE_KEY = "cello_cloud_cache_v1";
+    const BASE_DB = "https://cello-app-a1150-default-rtdb.firebaseio.com";
+    const TX_URL = BASE_DB + "/transactions.json";
+    const PIN_URL = BASE_DB + "/settings/pin.json";
+    const CACHE_KEY = "cello_cloud_cache_v2";
+    const PIN_CACHE_KEY = "cello_pin_cache_v1";
+    const SESSION_KEY = "cello_unlocked_session";
+
     let transactions = [];
     let currentPeriod = "month";
+    let activePin = localStorage.getItem(PIN_CACHE_KEY) || "1453";
+    let enteredPin = "";
 
+    // PWA İkon ve Manifest
     (function setupPWA() {
       const canvas = document.createElement("canvas");
       canvas.width = 512;
@@ -303,6 +413,87 @@
       document.getElementById("manifest-link").href = URL.createObjectURL(blob);
     })();
 
+    // PIN KİLİT SİSTEMİ
+    async function loadCloudPin() {
+      try {
+        const res = await fetch(PIN_URL + "?t=" + Date.now());
+        const val = await res.json();
+        if (val && /^\d{4}$/.test(String(val))) {
+          activePin = String(val);
+          localStorage.setItem(PIN_CACHE_KEY, activePin);
+        }
+      } catch (e) {}
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll("#pin-dots .pin-dot");
+      dots.forEach((d, idx) => {
+        d.classList.toggle("filled", idx < enteredPin.length);
+      });
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      document.getElementById("lock-msg").textContent = "";
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        setTimeout(() => {
+          if (enteredPin === activePin) {
+            sessionStorage.setItem(SESSION_KEY, "1");
+            document.getElementById("lock-screen").classList.add("hidden");
+            enteredPin = "";
+            updatePinDots();
+            syncFromCloud();
+          } else {
+            document.getElementById("lock-msg").textContent = "Hatalı PIN kodu, tekrar deneyin.";
+            enteredPin = "";
+            updatePinDots();
+          }
+        }, 120);
+      }
+    }
+
+    function clearPin() {
+      enteredPin = "";
+      document.getElementById("lock-msg").textContent = "";
+      updatePinDots();
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      enteredPin = "";
+      updatePinDots();
+      document.getElementById("lock-screen").classList.remove("hidden");
+    }
+
+    async function changeCloudPin() {
+      const val = document.getElementById("new-pin-input").value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        alert("Lütfen tam olarak 4 rakamdan oluşan bir şifre girin.");
+        return;
+      }
+      try {
+        await fetch(PIN_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(val)
+        });
+        activePin = val;
+        localStorage.setItem(PIN_CACHE_KEY, val);
+        document.getElementById("new-pin-input").value = "";
+        alert("Yeni ortak giriş PIN şifresi kaydedildi: " + val);
+      } catch (e) {
+        alert("İnternet bağlantısı olmadığı için PIN güncellenemedi.");
+      }
+    }
+
+    // BULUT SENKRONİZASYON
     function setSyncStatus(state, text) {
       const dot = document.getElementById("sync-dot");
       const label = document.getElementById("sync-text");
@@ -313,7 +504,7 @@
     async function syncFromCloud() {
       setSyncStatus("", "Eşitleniyor...");
       try {
-        const res = await fetch(DB_URL + "?t=" + Date.now());
+        const res = await fetch(TX_URL + "?t=" + Date.now());
         if (!res.ok) throw new Error("Bağlantı hatası");
         const data = await res.json();
         if (data && typeof data === "object") {
@@ -336,7 +527,7 @@
     async function pushToCloud(newItem) {
       setSyncStatus("", "Kaydediliyor...");
       try {
-        const res = await fetch(DB_URL, {
+        const res = await fetch(TX_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(newItem)
@@ -344,11 +535,12 @@
         if (!res.ok) throw new Error("Kayıt hatası");
         await syncFromCloud();
       } catch (err) {
-        alert("İnternet bağlantısı olmadığı için buluta yazılamadı. Bağlantıyı kontrol edip tekrar deneyin.");
+        alert("İnternet bağlantısı olmadığı için buluta yazılamadı.");
         setSyncStatus("offline", "Bağlantı Yok");
       }
     }
 
+    // FORMLAR & DÜZENLEME
     function openForm(type) {
       closeForms();
       document.getElementById("form-" + type).classList.add("open");
@@ -392,16 +584,56 @@
       };
 
       closeForms();
-      document.querySelectorAll(".inline-form input").forEach(i => i.value = "");
+      document.querySelectorAll(".inline-form input:not([type='hidden'])").forEach(i => i.value = "");
       await pushToCloud(item);
+    }
+
+    function openEdit(fbKey) {
+      const item = transactions.find(t => t.fbKey === fbKey);
+      if (!item) return;
+      closeForms();
+      document.getElementById("edit-fbkey").value = fbKey;
+      document.getElementById("edit-type").value = item.type;
+      document.getElementById("edit-cat").value = item.category || "";
+      document.getElementById("edit-plate").value = item.plate || "";
+      document.getElementById("edit-note").value = item.note || "";
+      document.getElementById("edit-amount").value = item.amount || 0;
+      document.getElementById("form-edit").classList.add("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function submitEdit() {
+      const fbKey = document.getElementById("edit-fbkey").value;
+      const type = document.getElementById("edit-type").value;
+      const category = document.getElementById("edit-cat").value.trim();
+      const plate = document.getElementById("edit-plate").value.trim().toUpperCase();
+      const note = document.getElementById("edit-note").value.trim();
+      const amount = parseFloat(document.getElementById("edit-amount").value);
+
+      if (!amount || amount <= 0) {
+        alert("Geçerli bir tutar girin.");
+        return;
+      }
+
+      closeForms();
+      setSyncStatus("", "Güncelleniyor...");
+      try {
+        await fetch(`${BASE_DB}/transactions/${fbKey}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, category, plate, note, amount })
+        });
+        await syncFromCloud();
+      } catch (e) {
+        alert("Güncelleme başarısız, internetinizi kontrol edin.");
+      }
     }
 
     async function collectCredit(fbKey) {
       if (!confirm("Bu veresiye tahsil edildi olarak kasaya eklensin mi?")) return;
       setSyncStatus("", "Güncelleniyor...");
       try {
-        const url = `https://cello-app-a1150-default-rtdb.firebaseio.com/transactions/${fbKey}.json`;
-        await fetch(url, {
+        await fetch(`${BASE_DB}/transactions/${fbKey}.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ type: "income", date: new Date().toISOString() })
@@ -416,14 +648,14 @@
       if (!confirm("Bu kaydı hem sizin hem ortağınızın ekranından silmek istediğinize emin misiniz?")) return;
       setSyncStatus("", "Siliniyor...");
       try {
-        const url = `https://cello-app-a1150-default-rtdb.firebaseio.com/transactions/${fbKey}.json`;
-        await fetch(url, { method: "DELETE" });
+        await fetch(`${BASE_DB}/transactions/${fbKey}.json`, { method: "DELETE" });
         await syncFromCloud();
       } catch (e) {
         alert("Silme başarısız, internetinizi kontrol edin.");
       }
     }
 
+    // FİLTRE VE LİSTELEME
     function setPeriod(period, btn) {
       currentPeriod = period;
       document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
@@ -501,7 +733,10 @@
               </div>
               <div class="tx-right">
                 <div class="tx-amount ${color}">${sign}${formatMoney(t.amount)}</div>
-                <button class="del-btn" onclick="deleteTx('${t.fbKey}')">Sil</button>
+                <div class="tx-actions">
+                  <button class="mini-btn" onclick="openEdit('${t.fbKey}')">Düzenle</button>
+                  <button class="mini-btn del" onclick="deleteTx('${t.fbKey}')">Sil</button>
+                </div>
               </div>
             </div>
           `;
@@ -581,8 +816,15 @@
       alert("Yedek buluta aktarıldı.");
     }
 
-    syncFromCloud();
-    setInterval(syncFromCloud, 10000);
+    // Başlangıç Kontrolü
+    (async function init() {
+      await loadCloudPin();
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        document.getElementById("lock-screen").classList.add("hidden");
+      }
+      syncFromCloud();
+      setInterval(syncFromCloud, 10000);
+    })();
   </script>
 </body>
 </html>
