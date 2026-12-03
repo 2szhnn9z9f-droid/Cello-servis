@@ -1726,6 +1726,12 @@
           <input type="password" id="aiApiKeyInput" placeholder="API Anahtarı (AIza... / sk-...)">
         </div>
         <div class="form-group" style="margin-top:8px;margin-bottom:0">
+          <select id="aiModelPresetSelect" style="margin-bottom:6px">
+            <option value="gemini-2.5-flash">Hazır Model: gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">Hazır Model: gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash">Hazır Model: gemini-2.0-flash</option>
+            <option value="gpt-4o-mini">Hazır Model: gpt-4o-mini (OpenAI)</option>
+          </select>
           <input type="text" id="aiModelInput" placeholder="Model (Örn: gemini-2.5-flash veya gpt-4o-mini)">
         </div>
       </div>
@@ -2891,16 +2897,32 @@
   }
   updateAiBadge();
 
+  const aiPresetEl = document.getElementById('aiModelPresetSelect');
+  if (aiPresetEl && aiModelEl) {
+    if (Array.from(aiPresetEl.options).some(o => o.value === aiModelEl.value)) {
+      aiPresetEl.value = aiModelEl.value;
+    }
+    aiPresetEl.addEventListener('change', function() {
+      if (this.value) {
+        aiModelEl.value = this.value;
+      }
+    });
+  }
+
   document.getElementById('btnSaveAiKey')?.addEventListener('click', function() {
     const prov = aiProviderEl ? aiProviderEl.value : 'gemini';
     const key = aiKeyEl ? aiKeyEl.value.trim() : '';
     const defaultModel = prov === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash';
-    const mdl = (aiModelEl && aiModelEl.value.trim()) ? aiModelEl.value.trim() : defaultModel;
+    let mdl = (aiModelEl && aiModelEl.value.trim()) ? aiModelEl.value.trim() : defaultModel;
+    if (mdl.toLowerCase() === 'gemini') mdl = defaultModel;
     aiCfg = { provider: prov, apiKey: key, model: mdl };
     if (aiModelEl) aiModelEl.value = mdl;
+    if (aiPresetEl && Array.from(aiPresetEl.options).some(o => o.value === mdl)) {
+      aiPresetEl.value = mdl;
+    }
     localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg));
     updateAiBadge();
-    alert('Yapay zeka ayarları kaydedildi.');
+    alert('Yapay zeka ayarları kaydedildi (' + mdl + ').');
   });
 
   function buildShopContextSummary() {
