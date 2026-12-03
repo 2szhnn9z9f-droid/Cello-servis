@@ -9,18 +9,23 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#0a0c10" />
   <title>Cello Oto Servis</title>
   <link id="app-icon" rel="apple-touch-icon" />
   <link id="manifest-link" rel="manifest" />
   <style>
     :root {
-      --bg: #0b0d11;
-      --card: #151820;
-      --card-2: #1d212b;
-      --border: #282e3b;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #0a0c10;
+      --bg-elevated: #12151d;
+      --card: rgba(21, 25, 34, 0.88);
+      --card-solid: #151922;
+      --card-2: #1c212e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.14);
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
       --orange: #f59e0b;
@@ -28,22 +33,34 @@
       --red: #ef4444;
       --red-bg: rgba(239, 68, 68, 0.14);
       --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; overflow-x: hidden; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #1b1318 0%, #0a0c10 42%, #07080b 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      padding: calc(env(safe-area-inset-top) + 6px) 15px calc(env(safe-area-inset-bottom) + 96px) 15px;
+      max-width: 540px;
+      margin: 0 auto;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
 
     /* KEYFRAME ANİMASYONLARI */
     @keyframes fadeSlideDown {
-      from { opacity: 0; transform: translateY(-18px); }
+      from { opacity: 0; transform: translateY(-16px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(22px); }
+      from { opacity: 0; transform: translateY(18px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes scalePop {
-      0% { opacity: 0; transform: scale(0.85); }
-      70% { opacity: 1; transform: scale(1.04); }
+      0% { opacity: 0; transform: scale(0.92); }
+      70% { opacity: 1; transform: scale(1.02); }
       100% { opacity: 1; transform: scale(1); }
     }
     @keyframes shakeError {
@@ -67,23 +84,16 @@
       0% { opacity: 1; transform: scale(1); filter: blur(0px); }
       100% { opacity: 0; transform: scale(1.08); filter: blur(10px); }
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes checkPop {
-      0% { transform: scale(0.5); opacity: 0; }
-      70% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* SESSİZ OTOMATİK GÜNCELLEME EKRANI */
     #auto-updating-overlay {
-      position: fixed; inset: 0; background: #0b0d11; z-index: 10000;
+      position: fixed; inset: 0; background: #0a0c10; z-index: 10000;
       display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     }
     #auto-updating-overlay.show { display: flex; }
     .spinner {
-      width: 36px; height: 36px; border: 3px solid var(--border);
+      width: 36px; height: 36px; border: 3px solid var(--border-strong);
       border-top-color: var(--green); border-radius: 50%; animation: spin 0.8s linear infinite;
     }
 
@@ -112,7 +122,6 @@
     }
     #lock-screen.hidden { display: none; }
 
-    /* ÜST DURUM & KARŞILAMA ÇUBUĞU */
     .lock-top-bar {
       width: 100%; max-width: 360px; display: flex; justify-content: space-between; align-items: center;
       z-index: 2; animation: fadeSlideDown 0.5s ease both;
@@ -126,10 +135,7 @@
       border: 1px solid rgba(255,255,255,0.1); color: var(--text); backdrop-filter: blur(8px);
     }
 
-    /* MERKEZ MARKA & SERVİS KARTI */
-    .lock-center-head {
-      display: flex; flex-direction: column; align-items: center; z-index: 2; width: 100%;
-    }
+    .lock-center-head { display: flex; flex-direction: column; align-items: center; z-index: 2; width: 100%; }
     .lock-badge-box {
       position: relative; overflow: hidden; border: 2px solid var(--red); border-radius: 18px;
       padding: 14px 28px; margin-bottom: 10px; background: rgba(21, 24, 32, 0.88);
@@ -141,46 +147,26 @@
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
       animation: speedSweep 3s infinite ease-in-out;
     }
-    .lock-car-svg {
-      display: block; margin: 0 auto 4px auto; width: 68px; height: 22px; stroke: var(--red); fill: none; stroke-width: 2.2;
-    }
+    .lock-car-svg { display: block; margin: 0 auto 4px auto; width: 68px; height: 22px; stroke: var(--red); fill: none; stroke-width: 2.2; }
     .lock-logo { font-size: 26px; font-weight: 900; letter-spacing: 0.8px; text-align: center; line-height: 1; }
     .lock-logo span { color: var(--red); display: block; font-size: 11px; letter-spacing: 3.5px; margin-top: 5px; font-weight: 800; }
 
-    .lock-greeting {
-      font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px;
-      animation: fadeSlideDown 0.6s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .lock-sub {
-      font-size: 12px; color: var(--muted); margin-bottom: 18px; text-align: center;
-      animation: fadeSlideDown 0.6s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
+    .lock-greeting { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .lock-sub { font-size: 12px; color: var(--muted); margin-bottom: 18px; text-align: center; }
 
-    /* PIN NOKTALARI */
     .pin-dots {
       display: flex; gap: 18px; margin-bottom: 20px; padding: 10px 20px; border-radius: 99px;
       background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
-      animation: fadeSlideDown 0.6s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .pin-dots.shake { animation: shakeError 0.38s ease-in-out; border-color: rgba(239,68,68,0.5); }
     .pin-dot {
       width: 14px; height: 14px; border-radius: 50%; border: 2px solid #4b5563;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
-    .pin-dot.filled {
-      background: var(--red); border-color: var(--red); transform: scale(1.25);
-      box-shadow: 0 0 14px rgba(239,68,68,0.85);
-    }
-    .pin-dot.success {
-      background: var(--green); border-color: var(--green); transform: scale(1.35);
-      box-shadow: 0 0 16px rgba(16,185,129,0.95);
-    }
+    .pin-dot.filled { background: var(--red); border-color: var(--red); transform: scale(1.25); box-shadow: 0 0 14px rgba(239,68,68,0.85); }
+    .pin-dot.success { background: var(--green); border-color: var(--green); transform: scale(1.35); box-shadow: 0 0 16px rgba(16,185,129,0.95); }
 
-    /* CAM EFEKTLİ NUMARATÖR (GLASS KEYPAD) */
-    .keypad {
-      display: grid; grid-template-columns: repeat(3, 76px); gap: 13px; z-index: 2;
-      animation: fadeSlideUp 0.65s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 13px; z-index: 2; }
     .key-btn {
       height: 76px; border-radius: 50%;
       background: linear-gradient(145deg, rgba(32, 37, 48, 0.85), rgba(18, 21, 28, 0.92));
@@ -192,106 +178,260 @@
     }
     .key-num { font-size: 25px; font-weight: 700; line-height: 1; }
     .key-alpha { font-size: 9px; letter-spacing: 1.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
-    .key-btn:active {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: var(--red);
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
-      transform: scale(0.91);
-    }
-    .key-btn.action-key {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.05);
-      box-shadow: none;
-      font-size: 12px; font-weight: 700; color: var(--muted);
-    }
-    .key-btn.action-key:active { background: rgba(255, 255, 255, 0.12); color: var(--text); border-color: rgba(255,255,255,0.2); }
+    .key-btn:active { background: rgba(239, 68, 68, 0.22); border-color: var(--red); box-shadow: 0 0 18px rgba(239, 68, 68, 0.45); transform: scale(0.91); }
+    .key-btn.action-key { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.05); box-shadow: none; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .key-btn.action-key:active { background: rgba(255, 255, 255, 0.12); color: var(--text); }
 
     #lock-msg { color: var(--red); font-size: 13px; font-weight: 700; margin-top: 12px; min-height: 18px; text-align: center; z-index: 2; }
-    .lock-footer {
-      font-size: 11px; color: #6b7280; text-align: center; z-index: 2; letter-spacing: 0.3px;
-    }
+    .lock-footer { font-size: 11px; color: #64748b; text-align: center; z-index: 2; letter-spacing: 0.4px; }
 
     /* ANA EKRAN GİRİŞ ANİMASYONLARI */
-    .app-reveal header { animation: fadeSlideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .period-bar { animation: fadeSlideUp 0.45s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .stat-card:nth-child(1) { animation: scalePop 0.45s 0.10s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .stat-card:nth-child(2) { animation: scalePop 0.45s 0.16s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .stat-card:nth-child(3) { animation: scalePop 0.45s 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .stat-card:nth-child(4) { animation: scalePop 0.45s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .action-grid { animation: fadeSlideUp 0.45s 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal .tabs { animation: fadeSlideUp 0.45s 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .app-reveal #tab-all { animation: fadeSlideUp 0.45s 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .app-topbar { animation: fadeSlideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .hero-vault { animation: scalePop 0.45s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .quick-actions { animation: fadeSlideUp 0.45s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .app-reveal .section-view { animation: fadeSlideUp 0.45s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* ANA EKRAN */
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-    header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-    .ver-tag { font-size: 10px; color: var(--green); font-weight: 700; margin-left: 4px; background: var(--green-bg); padding: 2px 6px; border-radius: 6px; }
-    .header-right { display: flex; align-items: center; gap: 8px; }
-    .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); cursor: pointer; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    /* ÜST BAR (GLASS HEADER) */
+    .app-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; margin-bottom: 14px;
+      background: rgba(21, 25, 34, 0.72); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .brand-emblem {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; color: #fff;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; display: flex; align-items: center; gap: 6px; }
+    .ver-tag { font-size: 10px; color: var(--green); font-weight: 800; background: var(--green-bg); padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(16,185,129,0.25); }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .header-right { display: flex; align-items: center; gap: 7px; }
+    .sync-badge {
+      display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+      padding: 6px 10px; border-radius: 99px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .dot.offline { background: var(--red); }
-    .lock-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .lock-icon-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--text); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.15s;
+    }
+    .lock-icon-btn:active { transform: scale(0.9); background: var(--red-bg); border-color: var(--red); }
 
-    .period-bar { display: flex; gap: 6px; margin-bottom: 14px; }
-    .period-btn { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .period-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    /* DÖNEM SEÇİCİ (SEGMENTED PILL) */
+    .period-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: rgba(15, 18, 25, 0.9); padding: 4px; border-radius: 13px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .period-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .period-btn.active {
+      background: var(--card-2); color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); border: 1px solid var(--border-strong);
+    }
 
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 19px; font-weight: 800; }
+    /* ANA KASA KARTI (HERO VAULT CARD) */
+    .hero-vault {
+      position: relative; overflow: hidden;
+      background: linear-gradient(145deg, #1a1f2c 0%, #11141d 100%);
+      border: 1px solid var(--border-strong); border-radius: 22px;
+      padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    }
+    .hero-vault::before {
+      content: ""; position: absolute; top: -50px; right: -40px; width: 150px; height: 150px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(239,68,68,0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .vault-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .vault-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .vault-main-val { font-size: 31px; font-weight: 900; letter-spacing: -0.8px; margin-top: 3px; }
+    .vault-pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted);
+    }
+
+    /* GELİR / GİDER ORAN ÇUBUĞU */
+    .ratio-track {
+      width: 100%; height: 6px; background: rgba(255,255,255,0.07);
+      border-radius: 99px; overflow: hidden; margin-bottom: 14px; display: flex;
+    }
+    .ratio-inc { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.4s ease; }
+    .ratio-exp { height: 100%; background: linear-gradient(90deg, #ef4444, #f87171); transition: width 0.4s ease; }
+
+    /* 3'LÜ ALT METRİK ŞERİDİ */
+    .vault-sub-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .v-sub-box {
+      background: rgba(10, 12, 16, 0.45); border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 12px; padding: 9px 8px;
+    }
+    .v-sub-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .v-sub-val { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     .c-green { color: var(--green); }
     .c-red { color: var(--red); }
     .c-orange { color: var(--orange); }
 
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .act-btn { border: none; border-radius: 12px; padding: 13px 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform 0.12s; }
-    .act-btn:active { transform: scale(0.95); }
-    .btn-income { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
-    .btn-credit { background: var(--orange-bg); color: var(--orange); border: 1px solid rgba(245,158,11,0.3); }
-    .btn-expense { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    /* HIZLI İŞLEM BUTONLARI */
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px; }
+    .q-btn {
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 6px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: var(--card); transition: transform 0.14s ease, border-color 0.2s;
+    }
+    .q-btn:active { transform: scale(0.95); }
+    .q-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900;
+    }
+    .q-inc { color: var(--green); border-color: rgba(16,185,129,0.25); }
+    .q-inc .q-icon { background: var(--green-bg); color: var(--green); }
+    .q-crd { color: var(--orange); border-color: rgba(245,158,11,0.25); }
+    .q-crd .q-icon { background: var(--orange-bg); color: var(--orange); }
+    .q-exp { color: var(--red); border-color: rgba(239,68,68,0.25); }
+    .q-exp .q-icon { background: var(--red-bg); color: var(--red); }
 
-    .inline-form { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    /* AÇILIR İŞLEM FORMLARI */
+    .inline-form {
+      display: none; background: var(--card-solid); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
     .inline-form.open { display: block; animation: fadeSlideDown 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .form-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 6px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 11px; border-radius: 10px; font-size: 15px; outline: none; }
-    .submit-btn { width: 100%; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 4px; color: #fff; }
-    .bg-green { background: var(--green); }
-    .bg-orange { background: var(--orange); color: #111; }
-    .bg-red { background: var(--red); }
-    .bg-blue { background: var(--blue); }
+    .form-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .close-btn { background: rgba(255,255,255,0.06); border: none; color: var(--muted); width: 28px; height: 28px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .field input, .field select {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 12px; border-radius: 12px; font-size: 15px; outline: none; transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--blue); }
+    .submit-btn { width: 100%; border: none; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 4px; color: #fff; }
+    .bg-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .bg-orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
+    .bg-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .bg-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
 
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
-    .tab-btn { flex: 1; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    /* BÖLÜM BAŞLIĞI & FİLTRE ÇİPLERİ */
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .filter-pills { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .f-pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .f-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
     .section { display: none; }
     .section.active { display: block; animation: fadeSlideUp 0.25s ease both; }
 
-    .tx-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    /* HAREKET KARTLARI */
+    .tx-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 13px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: transform 0.15s ease;
+    }
     .tx-left { flex: 1; min-width: 0; }
-    .tx-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-    .plate-badge { background: #fff; color: #111; font-weight: 800; font-size: 11px; padding: 2px 6px; border-radius: 4px; border-left: 4px solid #1d4ed8; }
+    .tx-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .plate-badge {
+      background: #f8fafc; color: #0f172a; font-weight: 900; font-size: 11px;
+      padding: 2px 7px; border-radius: 5px; border-left: 4px solid #1d4ed8; letter-spacing: 0.3px;
+    }
     .tx-cat { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tx-sub { font-size: 12px; color: var(--muted); }
-    .tx-right { text-align: right; }
-    .tx-amount { font-size: 15px; font-weight: 800; }
-    .tx-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 5px; }
-    .mini-btn { background: var(--card-2); border: 1px solid var(--border); color: var(--text); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
-    .mini-btn.del { color: var(--red); border-color: rgba(239,68,68,0.3); }
-    .collect-btn { background: var(--green); color: #fff; border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-top: 5px; cursor: pointer; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .tx-amount { font-size: 15px; font-weight: 900; }
+    .tx-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+    .mini-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text);
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    }
+    .mini-btn.del { color: var(--red); background: var(--red-bg); border-color: rgba(239,68,68,0.25); }
+    .collect-btn {
+      background: var(--green); color: #fff; border: none; padding: 6px 11px;
+      border-radius: 8px; font-size: 11px; font-weight: 800; margin-top: 6px; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
 
-    .search-box { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px; text-transform: uppercase; }
+    /* VERESİYE ÜST ÖZET BANNER */
+    .credit-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(21, 25, 34, 0.9));
+      border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 16px; padding: 14px;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* PLAKA ARAMA */
+    .search-box {
+      width: 100%; background: var(--card-solid); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 13px 14px; border-radius: 14px; font-size: 15px;
+      margin-bottom: 10px; text-transform: uppercase; outline: none;
+    }
+    .search-box:focus { border-color: var(--blue); }
     .plate-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip {
+      background: var(--card-2); border: 1px solid var(--border-strong); color: var(--text);
+      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
 
-    .backup-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .backup-btn { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-bottom: 8px; cursor: pointer; }
-    .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 14px; }
+    /* AYAR & YEDEK KARTLARI */
+    .backup-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .backup-btn {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border-strong);
+      color: var(--text); padding: 12px; border-radius: 12px; font-size: 13px;
+      font-weight: 700; margin-bottom: 8px; cursor: pointer;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 30px 12px; font-size: 13px; background: var(--card); border-radius: 16px; border: 1px dashed var(--border); }
+
+    /* SABİT ALT NAVİGASYON BARI (FLOATING GLASS DOCK) */
+    .bottom-dock {
+      position: fixed; bottom: calc(env(safe-area-inset-bottom) + 10px); left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 510px; z-index: 900;
+      background: rgba(18, 22, 31, 0.86); backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong); border-radius: 22px;
+      padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+    .dock-btn {
+      position: relative; background: transparent; border: none; color: var(--muted);
+      padding: 8px 4px; border-radius: 16px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .dock-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.1; }
+    .dock-btn span { font-size: 10px; font-weight: 700; letter-spacing: 0.2px; }
+    .dock-btn.active {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(239, 68, 68, 0.08));
+      color: #fff; border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .dock-btn.active svg { stroke: var(--red); }
+    .dock-badge {
+      position: absolute; top: 4px; right: 16%;
+      background: var(--orange); color: #111; font-size: 9px; font-weight: 900;
+      padding: 1px 5px; border-radius: 99px; display: none;
+    }
+    .dock-badge.show { display: inline-block; }
   </style>
 </head>
 <body>
@@ -305,7 +445,6 @@
 
   <!-- GELİŞMİŞ GİRİŞ EKRANI -->
   <div id="lock-screen">
-    <!-- Üst Saat & Bulut Durumu -->
     <div class="lock-top-bar">
       <div class="lock-clock-box">
         <div class="lock-time" id="lock-time">00:00</div>
@@ -317,7 +456,6 @@
       </div>
     </div>
 
-    <!-- Orta Logo & Karşılama -->
     <div class="lock-center-head">
       <div class="lock-badge-box">
         <svg class="lock-car-svg" viewBox="0 0 120 36">
@@ -353,65 +491,94 @@
       <div id="lock-msg"></div>
     </div>
 
-    <!-- Alt Uzmanlık & Sürüm Bilgisi -->
     <div class="lock-footer">
-      Kaporta • Boyasız Göçük • Pasta Cila • Seramik &nbsp;|&nbsp; <span id="lock-ver">v3.3</span>
+      Kaporta • Boyasız Göçük • Pasta Cila • Seramik &nbsp;|&nbsp; <span id="lock-ver">v4.0</span>
     </div>
   </div>
 
+  <!-- ANA UYGULAMA -->
   <div id="main-app">
-    <header>
-      <h1>Cello Oto Servis <span class="ver-tag" id="ver-label">v3.3</span></h1>
+    <!-- ÜST MARKA VE DURUM BARI -->
+    <header class="app-topbar">
+      <div class="brand-group">
+        <div class="brand-emblem">C</div>
+        <div>
+          <div class="brand-title">Cello Oto Servis <span class="ver-tag" id="ver-label">v4.0</span></div>
+          <div class="brand-sub" id="header-date-sub">Ortak Atölye Kasası</div>
+        </div>
+      </div>
       <div class="header-right">
         <div class="sync-badge" onclick="syncFromCloud()">
           <span id="sync-dot" class="dot"></span>
-          <span id="sync-text">Bağlanıyor...</span>
+          <span id="sync-text">Bağlanıyor</span>
         </div>
-        <button class="lock-icon-btn" onclick="lockApp()">Kilitle</button>
+        <button class="lock-icon-btn" onclick="lockApp()" title="Ekranı Kilitle">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <div class="period-bar">
+    <!-- DÖNEM SEÇİCİ -->
+    <div class="period-bar" id="period-bar-wrap">
       <button class="period-btn active" onclick="setPeriod('month', this)">Bu Ay</button>
       <button class="period-btn" onclick="setPeriod('lastMonth', this)">Geçen Ay</button>
       <button class="period-btn" onclick="setPeriod('all', this)">Tüm Zamanlar</button>
     </div>
 
-    <div class="summary-grid">
-      <div class="stat-card">
-        <div class="stat-label">Peşin Gelir</div>
-        <div class="stat-val c-green" id="stat-income">0 ₺</div>
+    <!-- HERO KASA KARTI -->
+    <div class="hero-vault" id="hero-vault-card">
+      <div class="vault-top">
+        <div>
+          <div class="vault-label">Net Kasa Bakiyesi</div>
+          <div class="vault-main-val" id="stat-net">0 ₺</div>
+        </div>
+        <div class="vault-pill" id="vault-tx-count">0 İşlem</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Toplam Gider</div>
-        <div class="stat-val c-red" id="stat-expense">0 ₺</div>
+
+      <div class="ratio-track">
+        <div class="ratio-inc" id="ratio-inc" style="width: 50%"></div>
+        <div class="ratio-exp" id="ratio-exp" style="width: 50%"></div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Net Kasa</div>
-        <div class="stat-val" id="stat-net">0 ₺</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Bekleyen Veresiye</div>
-        <div class="stat-val c-orange" id="stat-credit">0 ₺</div>
+
+      <div class="vault-sub-grid">
+        <div class="v-sub-box">
+          <div class="v-sub-lbl">Peşin Gelir</div>
+          <div class="v-sub-val c-green" id="stat-income">0 ₺</div>
+        </div>
+        <div class="v-sub-box">
+          <div class="v-sub-lbl">Toplam Gider</div>
+          <div class="v-sub-val c-red" id="stat-expense">0 ₺</div>
+        </div>
+        <div class="v-sub-box" onclick="switchDockTab('credits')" style="cursor:pointer;">
+          <div class="v-sub-lbl">Veresiye ↗</div>
+          <div class="v-sub-val c-orange" id="stat-credit">0 ₺</div>
+        </div>
       </div>
     </div>
 
-    <div class="action-grid">
-      <button class="act-btn btn-income" onclick="openForm('income')">
-        <span>+ Peşin Gelir</span>
+    <!-- HIZLI İŞLEM BUTONLARI -->
+    <div class="quick-actions">
+      <button class="q-btn q-inc" onclick="openForm('income')">
+        <span class="q-icon">+</span>
+        <span>Peşin Gelir</span>
       </button>
-      <button class="act-btn btn-credit" onclick="openForm('credit')">
-        <span>+ Veresiye Ekle</span>
+      <button class="q-btn q-crd" onclick="openForm('credit')">
+        <span class="q-icon">₺</span>
+        <span>Veresiye</span>
       </button>
-      <button class="act-btn btn-expense" onclick="openForm('expense')">
-        <span>- Gider Ekle</span>
+      <button class="q-btn q-exp" onclick="openForm('expense')">
+        <span class="q-icon">−</span>
+        <span>Gider Ekle</span>
       </button>
     </div>
 
     <!-- PEŞİN GELİR FORMU -->
     <div id="form-income" class="inline-form">
       <div class="form-title">
-        <span class="c-green">Peşin Gelir Ekle</span>
+        <span class="c-green">+ Peşin Gelir Ekle</span>
         <button class="close-btn" onclick="closeForms()">×</button>
       </div>
       <div class="field">
@@ -442,7 +609,7 @@
     <!-- VERESİYE FORMU -->
     <div id="form-credit" class="inline-form">
       <div class="form-title">
-        <span class="c-orange">Veresiye Kaydı Ekle</span>
+        <span class="c-orange">+ Veresiye Kaydı Ekle</span>
         <button class="close-btn" onclick="closeForms()">×</button>
       </div>
       <div class="field">
@@ -473,7 +640,7 @@
     <!-- GİDER FORMU -->
     <div id="form-expense" class="inline-form">
       <div class="form-title">
-        <span class="c-red">Gider Ekle</span>
+        <span class="c-red">− Gider Ekle</span>
         <button class="close-btn" onclick="closeForms()">×</button>
       </div>
       <div class="field">
@@ -533,55 +700,95 @@
       <button class="submit-btn bg-blue" onclick="submitEdit()">Değişiklikleri Kaydet</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('all', this)">Hareketler</button>
-      <button class="tab-btn" onclick="switchTab('credits', this)">Veresiyeler</button>
-      <button class="tab-btn" onclick="switchTab('plates', this)">Plaka Geçmişi</button>
-      <button class="tab-btn" onclick="switchTab('backup', this)">Ayar & Yedek</button>
-    </div>
-
-    <div id="tab-all" class="section active">
-      <div id="tx-list"></div>
-    </div>
-
-    <div id="tab-credits" class="section">
-      <div id="credit-list"></div>
-    </div>
-
-    <div id="tab-plates" class="section">
-      <input type="text" id="plate-search" class="search-box" placeholder="Plaka ara (Örn: 02 CEL 02)..." oninput="renderPlates()" />
-      <div id="plate-chips" class="plate-chips"></div>
-      <div id="plate-results"></div>
-    </div>
-
-    <div id="tab-backup" class="section">
-      <div class="backup-card">
-        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Ortak Giriş Şifresi (PIN)</div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Şifreyi değiştirdiğinizde hem sizin hem arkadaşınızın telefonunda yeni şifre geçerli olur. (Varsayılan: <b>1453</b>)
-        </p>
-        <div class="field">
-          <input type="number" id="new-pin-input" inputmode="numeric" maxlength="4" placeholder="Yeni 4 haneli PIN (Örn: 0202)" />
+    <!-- SEKME İÇERİKLERİ -->
+    <div class="section-view">
+      <!-- 1. HAREKETLER -->
+      <div id="tab-all" class="section active">
+        <div class="section-head">
+          <div class="section-title">Kasa Hareketleri</div>
         </div>
-        <button class="backup-btn" style="background:var(--blue); border-color:var(--blue);" onclick="changeCloudPin()">Yeni PIN Şifresini Kaydet</button>
+        <div class="filter-pills">
+          <button class="f-pill active" onclick="setTypeFilter('all', this)">Tümü</button>
+          <button class="f-pill" onclick="setTypeFilter('income', this)">Peşin Gelirler</button>
+          <button class="f-pill" onclick="setTypeFilter('credit', this)">Veresiyeler</button>
+          <button class="f-pill" onclick="setTypeFilter('expense', this)">Giderler</button>
+        </div>
+        <div id="tx-list"></div>
       </div>
 
-      <div class="backup-card">
-        <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Uygulama & Bulut Yönetimi</div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Uygulama her açılışta yeni sürümü otomatik denetler ve sessizce günceller.
-        </p>
-        <button class="backup-btn" style="border-color:var(--green); color:var(--green);" onclick="silentAutoUpdate(true)">Şimdi Güncelle & Yenile</button>
-        <button class="backup-btn" onclick="syncFromCloud()">Buluttan Verileri Yenile</button>
-        <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
-        <button class="backup-btn" onclick="document.getElementById('import-file').click()">Yedek Yükle (JSON)</button>
-        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)" />
+      <!-- 2. VERESİYELER -->
+      <div id="tab-credits" class="section">
+        <div class="credit-banner">
+          <div>
+            <div style="font-size:11px; color:var(--orange); font-weight:700; text-transform:uppercase;">Toplam Alacak</div>
+            <div style="font-size:22px; font-weight:900; color:var(--text);" id="banner-credit-total">0 ₺</div>
+          </div>
+          <div style="font-size:12px; color:var(--muted); text-align:right;" id="banner-credit-count">0 Kayıt</div>
+        </div>
+        <div id="credit-list"></div>
+      </div>
+
+      <!-- 3. PLAKA GEÇMİŞİ -->
+      <div id="tab-plates" class="section">
+        <div class="section-head">
+          <div class="section-title">Araç & Plaka Geçmişi</div>
+        </div>
+        <input type="text" id="plate-search" class="search-box" placeholder="Plaka ara (Örn: 02 CEL 02)..." oninput="renderPlates()" />
+        <div id="plate-chips" class="plate-chips"></div>
+        <div id="plate-results"></div>
+      </div>
+
+      <!-- 4. AYAR & YEDEK -->
+      <div id="tab-backup" class="section">
+        <div class="backup-card">
+          <div style="font-size:15px; font-weight:800; margin-bottom:6px;">Ortak Giriş Şifresi (PIN)</div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.45;">
+            Şifreyi değiştirdiğinizde hem sizin hem ortağınızın telefonunda yeni şifre geçerli olur. (Varsayılan: <b>1453</b>)
+          </p>
+          <div class="field">
+            <input type="number" id="new-pin-input" inputmode="numeric" maxlength="4" placeholder="Yeni 4 haneli PIN (Örn: 0202)" />
+          </div>
+          <button class="backup-btn" style="background:var(--blue); border-color:var(--blue); margin-bottom:0;" onclick="changeCloudPin()">Yeni PIN Şifresini Kaydet</button>
+        </div>
+
+        <div class="backup-card">
+          <div style="font-size:15px; font-weight:800; margin-bottom:6px;">Uygulama & Bulut Yönetimi</div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:12px; line-height:1.45;">
+            Uygulama her açılışta yeni sürümü otomatik denetler ve günceller.
+          </p>
+          <button class="backup-btn" style="border-color:var(--green); color:var(--green);" onclick="silentAutoUpdate(true)">Şimdi Güncelle & Yenile</button>
+          <button class="backup-btn" onclick="syncFromCloud()">Buluttan Verileri Yenile</button>
+          <button class="backup-btn" onclick="exportJSON()">Yedek İndir (JSON)</button>
+          <button class="backup-btn" style="margin-bottom:0;" onclick="document.getElementById('import-file').click()">Yedek Yükle (JSON)</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)" />
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- SABİT ALT NAVİGASYON BARI (DOCK) -->
+  <nav class="bottom-dock">
+    <button class="dock-btn active" id="dock-all" onclick="switchDockTab('all')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Kasa</span>
+    </button>
+    <button class="dock-btn" id="dock-credits" onclick="switchDockTab('credits')">
+      <span class="dock-badge" id="dock-credit-badge">0</span>
+      <svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Veresiye</span>
+    </button>
+    <button class="dock-btn" id="dock-plates" onclick="switchDockTab('plates')">
+      <svg viewBox="0 0 24 24"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+      <span>Plakalar</span>
+    </button>
+    <button class="dock-btn" id="dock-backup" onclick="switchDockTab('backup')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ayarlar</span>
+    </button>
+  </nav>
+
   <script>
-    const APP_VERSION = "v3.3";
+    const APP_VERSION = "v4.0";
     const BASE_DB = "https://cello-app-a1150-default-rtdb.firebaseio.com";
     const TX_URL = BASE_DB + "/transactions.json";
     const PIN_URL = BASE_DB + "/settings/pin.json";
@@ -592,6 +799,7 @@
 
     let transactions = [];
     let currentPeriod = "month";
+    let currentTypeFilter = "all";
     let activePin = localStorage.getItem(PIN_CACHE_KEY) || "1453";
     let enteredPin = "";
     let isUpdatingNow = false;
@@ -612,7 +820,9 @@
         day: "numeric",
         month: "long"
       });
-      document.getElementById("lock-date").textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+      const capDate = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+      document.getElementById("lock-date").textContent = capDate;
+      document.getElementById("header-date-sub").textContent = capDate;
 
       const h = now.getHours();
       let greet = "İyi Çalışmalar Usta";
@@ -633,7 +843,7 @@
       } catch (e) {}
     }
 
-    // HİÇ SORMADAN OTOMATİK GÜNCELLEME MOTORU
+    // SESSİZ OTOMATİK GÜNCELLEME MOTORU
     async function silentAutoUpdate(forceManual = false) {
       if (isUpdatingNow) return;
       if (!navigator.onLine) {
@@ -647,19 +857,13 @@
         const cleanUrl = window.location.href.split("?")[0].split("#")[0];
         const res = await fetch(cleanUrl + "?vcheck=" + Date.now(), {
           cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache"
-          }
+          headers: { "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache" }
         });
         if (!res.ok) return;
         const freshHtml = await res.text();
         const verMatch = freshHtml.match(/const\s+APP_VERSION\s*=\s*"([^"]+)"/);
         const remoteVersion = verMatch ? verMatch[1] : null;
-        const localDigest = document.documentElement.innerHTML.length;
-        const remoteDigest = freshHtml.length;
-
-        const hasNewVersion = (remoteVersion && remoteVersion !== APP_VERSION) || Math.abs(remoteDigest - localDigest) > 40;
+        const hasNewVersion = remoteVersion && remoteVersion !== APP_VERSION;
 
         if (hasNewVersion || forceManual) {
           isUpdatingNow = true;
@@ -688,7 +892,7 @@
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0b0d11";
+      ctx.fillStyle = "#0a0c10";
       ctx.fillRect(0, 0, 512, 512);
       ctx.strokeStyle = "#ef4444";
       ctx.lineWidth = 18;
@@ -708,15 +912,15 @@
         short_name: "Cello Servis",
         start_url: ".",
         display: "standalone",
-        background_color: "#0b0d11",
-        theme_color: "#0b0d11",
+        background_color: "#0a0c10",
+        theme_color: "#0a0c10",
         icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
       document.getElementById("manifest-link").href = URL.createObjectURL(blob);
     })();
 
-    // PIN KİLİT SİSTEMİ & ANİMASYON GEÇİŞİ
+    // PIN KİLİT SİSTEMİ
     async function loadCloudPin() {
       const lockDot = document.getElementById("lock-cloud-dot");
       const lockText = document.getElementById("lock-cloud-text");
@@ -846,7 +1050,7 @@
     }
 
     async function syncFromCloud() {
-      setSyncStatus("", "Eşitleniyor...");
+      setSyncStatus("", "Eşitleniyor");
       try {
         const res = await fetch(TX_URL + "?t=" + Date.now());
         if (!res.ok) throw new Error("Bağlantı hatası");
@@ -858,18 +1062,18 @@
           transactions = [];
         }
         localStorage.setItem(CACHE_KEY, JSON.stringify(transactions));
-        setSyncStatus("online", "Canlı Ortak Kasa");
+        setSyncStatus("online", "Canlı Kasa");
         renderAll();
       } catch (err) {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) transactions = JSON.parse(cached);
-        setSyncStatus("offline", "Çevrimdışı Önbellek");
+        setSyncStatus("offline", "Çevrimdışı");
         renderAll();
       }
     }
 
     async function pushToCloud(newItem) {
-      setSyncStatus("", "Kaydediliyor...");
+      setSyncStatus("", "Kaydediliyor");
       try {
         const res = await fetch(TX_URL, {
           method: "POST",
@@ -888,6 +1092,7 @@
     function openForm(type) {
       closeForms();
       document.getElementById("form-" + type).classList.add("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function closeForms() {
@@ -960,7 +1165,7 @@
       }
 
       closeForms();
-      setSyncStatus("", "Güncelleniyor...");
+      setSyncStatus("", "Güncelleniyor");
       try {
         await fetch(`${BASE_DB}/transactions/${fbKey}.json`, {
           method: "PATCH",
@@ -975,7 +1180,7 @@
 
     async function collectCredit(fbKey) {
       if (!confirm("Bu veresiye tahsil edildi olarak kasaya eklensin mi?")) return;
-      setSyncStatus("", "Güncelleniyor...");
+      setSyncStatus("", "Güncelleniyor");
       try {
         await fetch(`${BASE_DB}/transactions/${fbKey}.json`, {
           method: "PATCH",
@@ -990,7 +1195,7 @@
 
     async function deleteTx(fbKey) {
       if (!confirm("Bu kaydı hem sizin hem ortağınızın ekranından silmek istediğinize emin misiniz?")) return;
-      setSyncStatus("", "Siliniyor...");
+      setSyncStatus("", "Siliniyor");
       try {
         await fetch(`${BASE_DB}/transactions/${fbKey}.json`, { method: "DELETE" });
         await syncFromCloud();
@@ -999,7 +1204,7 @@
       }
     }
 
-    // FİLTRE VE LİSTELEME
+    // DÖNEM, ALT DOCK VE TÜR FİLTRESİ
     function setPeriod(period, btn) {
       currentPeriod = period;
       document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
@@ -1007,12 +1212,26 @@
       renderAll();
     }
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    function setTypeFilter(type, btn) {
+      currentTypeFilter = type;
+      document.querySelectorAll(".f-pill").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
+      renderAll();
+    }
+
+    function switchDockTab(tab) {
+      triggerHaptic("light");
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("dock-" + tab).classList.add("active");
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.getElementById("tab-" + tab).classList.add("active");
+
+      const showVault = (tab === "all");
+      document.getElementById("period-bar-wrap").style.display = showVault ? "grid" : "none";
+      document.getElementById("hero-vault-card").style.display = showVault ? "block" : "none";
+
       if (tab === "plates") renderPlates();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function filterByPeriod(list) {
@@ -1057,16 +1276,44 @@
       const net = income - expense;
       const netEl = document.getElementById("stat-net");
       netEl.textContent = formatMoney(net);
-      netEl.className = "stat-val " + (net >= 0 ? "c-green" : "c-red");
+      netEl.className = "vault-main-val " + (net >= 0 ? "c-green" : "c-red");
       document.getElementById("stat-credit").textContent = formatMoney(credit);
+      document.getElementById("vault-tx-count").textContent = `${filtered.length} İşlem`;
+
+      // Oran çubuğu güncelleme
+      const totalFlow = income + expense;
+      if (totalFlow > 0) {
+        const incPct = Math.round((income / totalFlow) * 100);
+        document.getElementById("ratio-inc").style.width = incPct + "%";
+        document.getElementById("ratio-exp").style.width = (100 - incPct) + "%";
+      } else {
+        document.getElementById("ratio-inc").style.width = "50%";
+        document.getElementById("ratio-exp").style.width = "50%";
+      }
+
+      // Veresiye rozet ve banner
+      const dockBadge = document.getElementById("dock-credit-badge");
+      if (allCredits.length > 0) {
+        dockBadge.textContent = allCredits.length;
+        dockBadge.classList.add("show");
+      } else {
+        dockBadge.classList.remove("show");
+      }
+      document.getElementById("banner-credit-total").textContent = formatMoney(credit);
+      document.getElementById("banner-credit-count").textContent = `${allCredits.length} Bekleyen Kayıt`;
+
+      // Hareketler Listesi (Tür Filtreli)
+      const visibleTx = currentTypeFilter === "all"
+        ? filtered
+        : filtered.filter(t => t.type === currentTypeFilter);
 
       const listEl = document.getElementById("tx-list");
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty">Bu dönemde henüz kayıt yok.</div>`;
+      if (visibleTx.length === 0) {
+        listEl.innerHTML = `<div class="empty">Bu görünümde henüz kayıt bulunmuyor.</div>`;
       } else {
-        listEl.innerHTML = filtered.map(t => {
+        listEl.innerHTML = visibleTx.map(t => {
           const color = t.type === "income" ? "c-green" : (t.type === "credit" ? "c-orange" : "c-red");
-          const sign = t.type === "expense" ? "-" : "+";
+          const sign = t.type === "expense" ? "−" : "+";
           const plateHtml = t.plate ? `<span class="plate-badge">${t.plate}</span>` : "";
           const badgeText = t.type === "credit" ? " (Veresiye)" : "";
           return `
@@ -1087,6 +1334,7 @@
         }).join("");
       }
 
+      // Veresiyeler Listesi
       const crdEl = document.getElementById("credit-list");
       if (allCredits.length === 0) {
         crdEl.innerHTML = `<div class="empty">Bekleyen veresiye alacağı yok.</div>`;
