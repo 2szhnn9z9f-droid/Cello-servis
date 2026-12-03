@@ -2,119 +2,697 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cello Oto Servis">
+<meta name="theme-color" content="#07080b">
 <title>CELLO OTO SERVİS - İş & Veresiye Takip</title>
 <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --card-2: #20242e;
-      --border: #2b313e;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --green: #10b981;
-      --green-bg: rgba(16, 185, 129, 0.14);
-      --orange: #f59e0b;
-      --orange-bg: rgba(245, 158, 11, 0.14);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.14);
-      --blue: #3b82f6;
-      --primary: #f59e0b;
-      --success: #10b981;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; }
+  :root {
+    --bg: #07080b;
+    --card: rgba(18, 20, 26, 0.92);
+    --card-solid: #12141a;
+    --card-2: #191c24;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f5f7fa;
+    --muted: #8f96a3;
+    --gold: #f5a623;
+    --gold-deep: #c77d0b;
+    --gold-glow: rgba(245, 166, 35, 0.28);
+    --green: #16c784;
+    --green-bg: rgba(22, 199, 132, 0.15);
+    --red: #ff3b5c;
+    --red-bg: rgba(255, 59, 92, 0.16);
+    --blue: #2d8cff;
+    --blue-bg: rgba(45, 140, 255, 0.16);
+    --primary: #f5a623;
+    --success: #16c784;
+    --danger: #ff3b5c;
+  }
 
-    /* PIN KİLİT EKRANI */
-    #lock-screen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
-    }
-    #lock-screen.hidden { display: none; }
-    .lock-logo { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
-    .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; text-align: center; }
-    .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
-    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); transition: 0.15s; }
-    .pin-dot.filled { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.5); }
-    .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
-    .key-btn {
-      height: 76px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
-      color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer;
-    }
-    .key-btn:active { background: var(--card-2); transform: scale(0.95); }
-    .key-btn.action-key { font-size: 14px; color: var(--muted); }
-    #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    /* ANA EKRAN */
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
-    header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
-    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); cursor: pointer; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
-    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.offline { background: var(--red); }
-    .lock-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding: env(safe-area-inset-top) 14px 104px 14px;
+    max-width: 540px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
 
-    .grid-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .stat-box .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .stat-box .val { font-size: 19px; font-weight: 800; }
+  /* PIN KİLİT EKRANI */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 20%, rgba(245, 166, 35, 0.12), #07080b 65%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  #lock-screen.hidden { display: none; }
+  .lock-logo {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.4px;
+    background: linear-gradient(180deg, #ffd166 0%, #f5a623 65%, #b86f06 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; text-align: center; }
+  .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
+  .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); transition: 0.15s; }
+  .pin-dot.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 12px var(--gold-glow); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
+  .key-btn {
+    height: 76px;
+    border-radius: 50%;
+    background: rgba(24, 27, 35, 0.9);
+    border: 1px solid rgba(255,255,255,0.09);
+    color: var(--text);
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .key-btn:active { background: var(--card-2); transform: scale(0.95); }
+  .key-btn.action-key { font-size: 13px; color: var(--muted); }
+  #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-    .plate { background: #fff; color: #111; font-weight: 800; padding: 2px 6px; border-radius: 4px; border-left: 4px solid #1d4ed8; font-size: 11px; }
-    .status { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
-    .st-bekliyor { background: var(--orange-bg); color: var(--orange); }
-    .st-islemde { background: rgba(59, 130, 246, 0.16); color: var(--blue); }
-    .st-bitti { background: var(--green-bg); color: var(--green); }
+  /* HERO BANNER (GÖRSELDEKİ ÜST KISIM) */
+  .hero-banner {
+    position: relative;
+    border-radius: 18px;
+    padding: 14px 12px 14px 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(7,8,11,0.92) 0%, rgba(7,8,11,0.72) 52%, rgba(7,8,11,0.35) 100%),
+      radial-gradient(circle at 82% 45%, rgba(210, 225, 255, 0.14), rgba(7,8,11,0.96) 72%);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
 
-    .btn { background: var(--blue); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
-    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
-    .btn-success { background: var(--green); color: #fff; }
-    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-wa { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+  /* Arka planda koyu garaj ve spor sedan silüeti */
+  .hero-bg-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.36;
+  }
 
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; background: var(--card-2); border: 1px solid var(--border);
-      color: var(--text); padding: 11px; border-radius: 10px; font-size: 14px; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  .hero-top-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
 
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
-    .tab-btn { flex: 0 0 auto; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
 
-    .section { display: none; }
-    .section.active { display: block; }
+  .brand-emblem {
+    width: 68px;
+    height: 62px;
+    flex-shrink: 0;
+  }
 
-    .kroki-wrap { display: flex; flex-direction: column; align-items: center; background: var(--card-2); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
-    .car-svg { width: 190px; height: 285px; cursor: pointer; }
-    .car-part { fill: #2b313e; stroke: #9ca3af; stroke-width: 1.5; transition: 0.15s; }
-    .car-part.damaged { fill: rgba(239, 68, 68, 0.55); stroke: var(--red); }
-    .part-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; justify-content: center; }
-    .part-tag { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.35); color: var(--red); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+  .brand-text-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
 
-    .photo-preview { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-    .photo-box { flex: 1; min-width: 120px; background: var(--card-2); padding: 8px; border-radius: 10px; border: 1px dashed var(--border); text-align: center; }
-    .photo-box img { max-width: 100%; max-height: 120px; border-radius: 8px; margin-top: 5px; }
+  .brand-title-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1;
+    flex-wrap: wrap;
+  }
 
-    .alert-box { background: var(--orange-bg); border: 1px solid rgba(245,158,11,0.4); color: var(--orange); padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-top: 6px; display: none; }
-    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .sub-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
-    .list-divider { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
-    .list-divider:last-child { border-bottom: none; }
-    .quote-total-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-  </style>
+  .brand-cello {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    background: linear-gradient(180deg, #ffe082 0%, #f5a623 55%, #b86c04 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 14px rgba(245, 166, 35, 0.22);
+  }
+
+  .brand-oto {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #f3f5f8;
+  }
+
+  .brand-slogan {
+    font-size: 11px;
+    font-style: italic;
+    color: #d6dbe3;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .brand-slogan::before,
+  .brand-slogan::after {
+    content: "";
+    height: 1px;
+    width: 14px;
+    background: rgba(245, 166, 35, 0.55);
+    display: inline-block;
+  }
+
+  .bell-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(22, 25, 33, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .bell-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+  }
+
+  /* ÜST 3 AKSİYON BUTONU: Yedek Al (Aktif Altın) | Yükle | Kilitle */
+  .top-action-bar {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+    padding-bottom: 6px;
+  }
+
+  .top-pill {
+    position: relative;
+    background: rgba(20, 23, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e5e8ee;
+    border-radius: 999px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .top-pill.active-gold {
+    background: linear-gradient(180deg, #f5b031 0%, #d9820b 100%);
+    color: #111317;
+    border-color: rgba(255, 224, 130, 0.6);
+    box-shadow: 0 4px 18px rgba(245, 166, 35, 0.35);
+  }
+
+  .top-pill.active-gold::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 7px solid #d9820b;
+  }
+
+  .gold-divider-line {
+    height: 1.5px;
+    background: linear-gradient(90deg, rgba(245,166,35,0.08), rgba(245,166,35,0.85) 35%, rgba(245,166,35,0.25) 100%);
+    box-shadow: 0 0 10px rgba(245, 166, 35, 0.45);
+    margin: 2px 0 12px 0;
+  }
+
+  /* İKİNCİ SEKME ŞERİDİ: İş Emirleri | Veresiye Defteri | Kasa & Net Kâr | -> */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    background: rgba(20, 23, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #d6dbe3;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(180deg, #f3ab27 0%, #c87606 100%);
+    color: #111317;
+    border-color: rgba(255, 224, 130, 0.55);
+    box-shadow: 0 3px 14px rgba(245, 166, 35, 0.28);
+  }
+
+  .tab-next-btn {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(20, 23, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e5e8ee;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* 2x2 ÖZET KARTLARI (GÖRSELDEKİ DALGALI KARTLAR) */
+  .grid-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-bottom: 13px;
+  }
+
+  .stat-box {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(165deg, rgba(25, 28, 36, 0.96) 0%, rgba(12, 14, 19, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 13px 13px 16px 13px;
+    min-height: 108px;
+  }
+
+  .stat-box.tone-gold { border-color: rgba(245, 166, 35, 0.24); }
+  .stat-box.tone-red { border-color: rgba(255, 59, 92, 0.24); }
+  .stat-box.tone-blue { border-color: rgba(45, 140, 255, 0.26); }
+  .stat-box.tone-green { border-color: rgba(22, 199, 132, 0.25); }
+
+  .stat-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stat-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+
+  .stat-icon-ring {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tone-gold .stat-icon-ring { background: rgba(245, 166, 35, 0.14); border: 1px solid rgba(245, 166, 35, 0.45); color: #f5b031; }
+  .tone-red .stat-icon-ring { background: rgba(255, 59, 92, 0.15); border: 1px solid rgba(255, 59, 92, 0.45); color: #ff3b5c; }
+  .tone-blue .stat-icon-ring { background: rgba(45, 140, 255, 0.16); border: 1px solid rgba(45, 140, 255, 0.45); color: #3898ff; }
+  .tone-green .stat-icon-ring { background: rgba(22, 199, 132, 0.15); border: 1px solid rgba(22, 199, 132, 0.45); color: #16c784; }
+
+  .stat-box .label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #eef1f6;
+    line-height: 1.15;
+  }
+
+  .stat-box .val {
+    position: relative;
+    z-index: 1;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.6px;
+    line-height: 1.05;
+    padding-left: 4px;
+  }
+  .tone-gold .val { color: #ffffff; }
+  .tone-red .val { color: #ff3b5c; }
+  .tone-blue .val { color: #3898ff; }
+  .tone-green .val { color: #16c784; }
+
+  /* ARAMA + YENİ İŞ EMRİ SATIRI */
+  .search-action-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    align-items: center;
+    margin-bottom: 11px;
+  }
+
+  .search-pill-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(20, 23, 30, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 15px;
+    padding: 0 12px;
+    height: 48px;
+  }
+
+  .search-pill-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.06);
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 9px;
+    flex-shrink: 0;
+  }
+
+  .search-pill-wrap input {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    height: 100%;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .search-pill-wrap input::placeholder { color: #6f7785; }
+
+  .new-job-gold-btn {
+    height: 48px;
+    padding: 0 15px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 224, 130, 0.55);
+    background: linear-gradient(180deg, #f5b233 0%, #cf7b06 100%);
+    color: #111317;
+    font-size: 13.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(245, 166, 35, 0.25);
+    white-space: nowrap;
+  }
+
+  /* BOŞ DURUM / BİLGİ ŞERİDİ (GÖRSELDEKİ "Henüz iş emri kaydı bulunmuyor.") */
+  .empty-info-bar {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(24, 27, 35, 0.95) 0%, rgba(16, 18, 24, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 15px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    color: #9aa2b1;
+  }
+
+  .empty-info-bar::after {
+    content: "";
+    position: absolute;
+    right: -12px;
+    top: 0;
+    bottom: 0;
+    width: 82px;
+    background: repeating-linear-gradient(
+      -55deg,
+      rgba(245, 166, 35, 0.22) 0px,
+      rgba(245, 166, 35, 0.22) 8px,
+      transparent 8px,
+      transparent 16px
+    );
+    pointer-events: none;
+  }
+
+  .info-circle-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(245, 166, 35, 0.16);
+    border: 1px solid rgba(245, 166, 35, 0.45);
+    color: #f5b031;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ALT SERVİS GARAJ GÖRSELİ */
+  .bottom-garage-art {
+    margin-top: 4px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+    background: linear-gradient(180deg, rgba(7,8,11,0.15) 0%, rgba(7,8,11,0.92) 85%);
+  }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 14px; margin-bottom: 12px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .plate { background: #fff; color: #111; font-weight: 800; padding: 2px 6px; border-radius: 4px; border-left: 4px solid #1d4ed8; font-size: 11px; }
+  .status { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
+  .st-bekliyor { background: rgba(245, 166, 35, 0.16); color: var(--gold); }
+  .st-islemde { background: var(--blue-bg); color: var(--blue); }
+  .st-bitti { background: var(--green-bg); color: var(--green); }
+
+  .btn { background: var(--blue); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
+  .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+  .btn-success { background: var(--green); color: #07110c; }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255,59,92,0.35); }
+  .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-wa { background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,199,132,0.35); }
+
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; background: var(--card-2); border: 1px solid var(--border);
+    color: var(--text); padding: 11px; border-radius: 10px; font-size: 14px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+  .kroki-wrap { display: flex; flex-direction: column; align-items: center; background: var(--card-2); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
+  .car-svg { width: 190px; height: 285px; cursor: pointer; }
+  .car-part { fill: #252a36; stroke: #9ca3af; stroke-width: 1.5; transition: 0.15s; }
+  .car-part.damaged { fill: rgba(255, 59, 92, 0.55); stroke: var(--red); }
+  .part-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; justify-content: center; }
+  .part-tag { background: var(--red-bg); border: 1px solid rgba(255,59,92,0.35); color: var(--red); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+
+  .photo-preview { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .photo-box { flex: 1; min-width: 120px; background: var(--card-2); padding: 8px; border-radius: 10px; border: 1px dashed var(--border); text-align: center; }
+  .photo-box img { max-width: 100%; max-height: 120px; border-radius: 8px; margin-top: 5px; }
+
+  .alert-box { background: rgba(245, 166, 35, 0.14); border: 1px solid rgba(245, 166, 35, 0.4); color: var(--gold); padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-top: 6px; display: none; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sub-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+  .list-divider { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .list-divider:last-child { border-bottom: none; }
+  .quote-total-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+
+
+  .cello-chat-card {
+    background: linear-gradient(155deg, rgba(22, 25, 33, 0.96) 0%, rgba(11, 13, 18, 0.99) 100%);
+    border: 1px solid rgba(245, 166, 35, 0.28);
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .cello-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .cello-chat-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    display: inline-block;
+  }
+  .cello-chat-nick-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .cello-chat-nick-row input {
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.04);
+  }
+  .cello-chat-box {
+    max-height: 230px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgba(7, 8, 11, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 9px;
+  }
+  .chat-msg {
+    max-width: 82%;
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .chat-msg.mine {
+    align-self: flex-end;
+    background: linear-gradient(180deg, rgba(245, 176, 49, 0.24) 0%, rgba(200, 118, 6, 0.22) 100%);
+    border: 1px solid rgba(245, 166, 35, 0.45);
+    color: #fff8eb;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-msg.theirs {
+    align-self: flex-start;
+    background: rgba(30, 34, 44, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: #eef1f6;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .chat-msg.mine .chat-meta { color: #ffd166; }
+  .cello-chat-input-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .cello-chat-input-row input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 11px;
+  }
+
+  /* ALT SABİT NAVİGASYON BARI (Ana Sayfa | Raporlar | Ayarlar | Diğer) */
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 100%;
+    max-width: 540px;
+    background: linear-gradient(180deg, rgba(16, 18, 24, 0.96) 0%, rgba(9, 10, 14, 0.99) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px 6px calc(10px + env(safe-area-inset-bottom)) 6px;
+    z-index: 900;
+  }
+
+  .bnav-btn {
+    background: none;
+    border: none;
+    color: #9ba3b2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+
+  .bnav-btn.active {
+    color: #f5b031;
+  }
+</style>
 </head>
 <body>
 
-  <!-- 4 HANELİ GİRİŞ KİLİT EKRANI (index2.html TEMASI) -->
+  <!-- 4 HANELİ GİRİŞ KİLİT EKRANI -->
   <div id="lock-screen">
     <div class="lock-logo">CELLO OTO SERVİS</div>
     <div class="lock-sub" id="lock-sub">Giriş yapmak için 4 haneli PIN kodunu girin (Varsayılan: 1453)</div>
@@ -142,57 +720,211 @@
   </div>
 
 <div id="mainApp">
-  <header>
-    <div>
-      <h1>CELLO OTO SERVİS</h1>
+  <!-- ÜST HERO BANNER (CELLO OTO SERVİS + ÇEKİÇ/ARAÇ LOGOSU + SLOGAN + BİLDİRİM + 3 PILL BUTON) -->
+  <section class="hero-banner">
+    <svg class="hero-bg-art" viewBox="0 0 540 210" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="headlampGlow" cx="76%" cy="55%" r="36%">
+          <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#07080b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="540" height="210" fill="url(#headlampGlow)"/>
+      <!-- Arka planda spor sedan silüeti -->
+      <path d="M250,152 Q278,108 345,95 Q405,86 458,105 Q502,118 532,135 L532,175 L240,175 Z" fill="#181c24" stroke="#374151" stroke-width="1.2"/>
+      <ellipse cx="315" cy="174" rx="28" ry="28" fill="#0b0d12" stroke="#4b5563" stroke-width="3"/>
+      <ellipse cx="485" cy="174" rx="28" ry="28" fill="#0b0d12" stroke="#4b5563" stroke-width="3"/>
+      <path d="M452,126 Q486,123 516,133 L496,142 Q472,137 452,126 Z" fill="#e0f2fe" opacity="0.85"/>
+    </svg>
+
+    <div class="hero-top-row">
+      <div class="brand-lockup">
+        <!-- Altın Çekiç + Otomobil Çizgi Amblemi -->
+        <svg class="brand-emblem" viewBox="0 0 92 84">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe082"/>
+              <stop offset="55%" stop-color="#f5a623"/>
+              <stop offset="100%" stop-color="#b86c04"/>
+            </linearGradient>
+          </defs>
+          <!-- Araç tavan ve kaput konturu -->
+          <path d="M24,42 Q44,24 68,31 Q79,34 86,40" fill="none" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Altın halka -->
+          <path d="M67,22 A30,30 0 1,0 71,56" fill="none" stroke="url(#goldGrad)" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Çapraz çekiç -->
+          <g transform="translate(36, 36) rotate(-38)">
+            <rect x="-3.2" y="-4" width="6.4" height="36" rx="2.5" fill="url(#goldGrad)"/>
+            <path d="M-13,-12 L13,-12 Q16,-6 13,0 L-13,0 Q-16,-6 -13,-12 Z" fill="url(#goldGrad)"/>
+          </g>
+        </svg>
+
+        <div class="brand-text-col">
+          <div class="brand-title-line">
+            <span class="brand-cello">CELLO</span>
+            <span class="brand-oto">OTO SERVİS</span>
+          </div>
+          <div class="brand-slogan">“Aracınız Değer Kaybetmesin”</div>
+        </div>
+      </div>
+
+      <button type="button" class="bell-btn" id="btnNotifications" title="Randevu & Veresiye Bildirimleri">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="bell-dot"></span>
+      </button>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn btn-sm btn-secondary" id="btnExport">Yedek Al</button>
-      <button class="btn btn-sm btn-secondary" id="btnImport">Yükle</button>
-      <button class="lock-icon-btn" id="btnLogout">Kilitle</button>
+
+    <!-- ÜST 3 BUTON: Yedek Al | Yükle | Kilitle -->
+    <div class="top-action-bar">
+      <button type="button" class="top-pill active-gold" id="btnExport">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="12" width="4" height="9" rx="1"/>
+          <rect x="10" y="7" width="4" height="14" rx="1"/>
+          <rect x="17" y="3" width="4" height="18" rx="1"/>
+        </svg>
+        <span>Yedek Al</span>
+      </button>
+
+      <button type="button" class="top-pill" id="btnImport">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+        </svg>
+        <span>Yükle</span>
+      </button>
+
+      <button type="button" class="top-pill" id="btnLogout">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/>
+          <path d="M14 11v6"/>
+        </svg>
+        <span>Kilitle</span>
+      </button>
       <input type="file" id="importFile" accept=".json" style="display:none">
     </div>
-  </header>
+  </section>
 
+  <div class="gold-divider-line"></div>
+
+  <!-- MODÜL SEKME ŞERİDİ -->
   <div class="tabs" id="tabsBar">
-    <button class="tab-btn active" data-tab="tab-jobs">İş Emirleri</button>
-    <button class="tab-btn" data-tab="tab-veresiye">Veresiye Defteri</button>
-    <button class="tab-btn" data-tab="tab-kasa">Kasa &amp; Net Kâr</button>
-    <button class="tab-btn" data-tab="tab-teklif">Fiyat Teklifi</button>
-    <button class="tab-btn" data-tab="tab-plaka">Plaka Geçmişi</button>
-    <button class="tab-btn" data-tab="tab-puantaj">Çalışan Puantaj</button>
-    <button class="tab-btn" data-tab="tab-stok">Malzeme Stoğu</button>
-    <button class="tab-btn" data-tab="tab-randevu">Randevular</button>
+    <button type="button" class="tab-btn active" data-tab="tab-jobs">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>İş Emirleri</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-veresiye">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      <span>Veresiye Defteri</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-kasa">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Kasa &amp; Net Kâr</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-teklif">Fiyat Teklifi</button>
+    <button type="button" class="tab-btn" data-tab="tab-plaka">Plaka Geçmişi</button>
+    <button type="button" class="tab-btn" data-tab="tab-puantaj">Çalışan Puantaj</button>
+    <button type="button" class="tab-btn" data-tab="tab-stok">Malzeme Stoğu</button>
+    <button type="button" class="tab-btn" data-tab="tab-randevu">Randevular</button>
+    <button type="button" class="tab-next-btn" id="btnNextTab" title="Sonraki Sekme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+    </button>
   </div>
 
+  <!-- 2x2 DALGALI ÖZET KARTLARI -->
   <div class="grid-summary">
-    <div class="stat-box">
-      <div class="label">İçerideki Araç</div>
+    <div class="stat-box tone-gold">
+      <div class="stat-top">
+        <div class="stat-icon-ring">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14v-5l-2-5H7L5 12v5z"/>
+            <circle cx="7.5" cy="17" r="1.5"/>
+            <circle cx="16.5" cy="17" r="1.5"/>
+          </svg>
+        </div>
+        <div class="label">İçerideki Araç</div>
+      </div>
       <div class="val" id="statActiveCars">0</div>
+      <svg class="stat-wave" viewBox="0 0 240 52" preserveAspectRatio="none">
+        <path d="M0,26 Q70,8 140,24 T240,14 L240,52 L0,52 Z" fill="rgba(245, 166, 35, 0.16)"/>
+        <path d="M0,26 Q70,8 140,24 T240,14" fill="none" stroke="rgba(245, 166, 35, 0.7)" stroke-width="2"/>
+      </svg>
     </div>
-    <div class="stat-box">
-      <div class="label">Açık Veresiye</div>
-      <div class="val" style="color:var(--danger)" id="statVeresiye">0 ₺</div>
+
+    <div class="stat-box tone-red">
+      <div class="stat-top">
+        <div class="stat-icon-ring">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2.5"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </div>
+        <div class="label">Açık Veresiye</div>
+      </div>
+      <div class="val" id="statVeresiye">0 ₺</div>
+      <svg class="stat-wave" viewBox="0 0 240 52" preserveAspectRatio="none">
+        <path d="M0,28 Q65,12 135,28 T240,16 L240,52 L0,52 Z" fill="rgba(255, 59, 92, 0.16)"/>
+        <path d="M0,28 Q65,12 135,28 T240,16" fill="none" stroke="rgba(255, 59, 92, 0.75)" stroke-width="2"/>
+      </svg>
     </div>
-    <div class="stat-box">
-      <div class="label">Sarf Malzeme Gideri</div>
-      <div class="val" style="color:#60a5fa" id="statSarf">0 ₺</div>
+
+    <div class="stat-box tone-blue">
+      <div class="stat-top">
+        <div class="stat-icon-ring">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 4h4v5h-4z"/>
+            <path d="M17 9v4l-5 3H8v-5l4-3h3"/>
+            <path d="M10 16v4"/>
+          </svg>
+        </div>
+        <div class="label">Sarf Malzeme Gideri</div>
+      </div>
+      <div class="val" id="statSarf">0 ₺</div>
+      <svg class="stat-wave" viewBox="0 0 240 52" preserveAspectRatio="none">
+        <path d="M0,30 Q68,14 142,26 T240,15 L240,52 L0,52 Z" fill="rgba(45, 140, 255, 0.18)"/>
+        <path d="M0,30 Q68,14 142,26 T240,15" fill="none" stroke="rgba(56, 152, 255, 0.75)" stroke-width="2"/>
+      </svg>
     </div>
-    <div class="stat-box">
-      <div class="label">Net Kasa Kârı</div>
-      <div class="val" style="color:var(--success)" id="statNetProfit">0 ₺</div>
+
+    <div class="stat-box tone-green">
+      <div class="stat-top">
+        <div class="stat-icon-ring">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5h6l2 3-2 12H9L7 8l2-3z"/>
+            <path d="M12 10v7"/>
+            <path d="M10 12h4"/>
+          </svg>
+        </div>
+        <div class="label">Net Kasa Kârı</div>
+      </div>
+      <div class="val" id="statNetProfit">0 ₺</div>
+      <svg class="stat-wave" viewBox="0 0 240 52" preserveAspectRatio="none">
+        <path d="M0,28 Q72,10 144,24 T240,14 L240,52 L0,52 Z" fill="rgba(22, 199, 132, 0.16)"/>
+        <path d="M0,28 Q72,10 144,24 T240,14" fill="none" stroke="rgba(22, 199, 132, 0.75)" stroke-width="2"/>
+      </svg>
     </div>
   </div>
 
   <!-- 1. İŞ EMİRLERİ -->
   <div id="tab-jobs" class="section active">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-      <input type="text" id="searchJob" placeholder="Plaka, müşteri veya işlem ara..." style="flex:1;min-width:180px">
-      <button class="btn" id="btnNewJob">+ Yeni İş Emri</button>
+    <div class="search-action-row">
+      <div class="search-pill-wrap">
+        <span class="search-pill-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <input type="text" id="searchJob" placeholder="Plaka, müşteri veya işlem ara...">
+      </div>
+      <button type="button" class="new-job-gold-btn" id="btnNewJob">
+        <span style="font-size:17px;line-height:1">+</span>
+        <span>Yeni İş Emri</span>
+      </button>
     </div>
 
-    <div id="jobFormPanel" class="card" style="display:none;border-color:var(--primary)">
-      <h3 id="jobFormTitle" style="margin-bottom:10px;color:var(--primary)">Yeni İş Emri Aç</h3>
+    <div id="jobFormPanel" class="card" style="display:none;border-color:rgba(245,166,35,0.45)">
+      <h3 id="jobFormTitle" style="margin-bottom:10px;color:var(--gold)">Yeni İş Emri Aç</h3>
       <input type="hidden" id="jobEditId">
       <div class="form-group">
         <label>Plaka *</label>
@@ -275,12 +1007,59 @@
       </div>
 
       <div class="row-actions">
-        <button class="btn btn-success" id="btnSaveJob">Kaydet</button>
-        <button class="btn btn-secondary" id="btnCancelJob">İptal</button>
+        <button type="button" class="btn btn-success" id="btnSaveJob">Kaydet</button>
+        <button type="button" class="btn btn-secondary" id="btnCancelJob">İptal</button>
       </div>
     </div>
 
     <div id="jobsList"></div>
+
+    <!-- CANLI ONLİNE SOHBET (CELLO OTO'YA DİYORUM) -->
+    <div class="cello-chat-card" id="celloChatCard">
+      <div class="cello-chat-header">
+        <div class="cello-chat-title">
+          <span class="online-dot"></span>
+          <span>Cello Oto Online Sohbet</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="muted" id="celloChatStatus">Canlı</span>
+          <button type="button" class="btn btn-sm btn-danger" id="btnChatClear" title="Sohbeti Temizle">Temizle</button>
+        </div>
+      </div>
+      <div class="cello-chat-nick-row">
+        <input type="text" id="celloChatNick" placeholder="Adın (Örn: Cello / Ahmet)">
+      </div>
+      <div class="cello-chat-box" id="celloChatBox">
+        <div class="muted" style="text-align:center;padding:12px 0">Henüz mesaj yok. İlk mesajı yaz!</div>
+      </div>
+      <div class="cello-chat-input-row">
+        <input type="text" id="celloChatInput" placeholder="Mesaj yaz...">
+        <button type="button" class="btn btn-success" id="btnChatSend">Gönder</button>
+      </div>
+    </div>
+
+
+    <!-- Alt Servis Lifti Arka Plan Görseli -->
+    <div class="bottom-garage-art">
+      <svg viewBox="0 0 540 165" width="100%" height="145" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="liftFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07080b" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#07080b" stop-opacity="0.98"/>
+          </linearGradient>
+        </defs>
+        <rect width="540" height="165" fill="#0d1016"/>
+        <!-- Sol altın diyagonal şerit -->
+        <polygon points="0,0 135,0 55,165 0,165" fill="rgba(245, 166, 35, 0.14)"/>
+        <polygon points="15,0 42,0 0,92 0,32" fill="rgba(245, 166, 35, 0.35)"/>
+        <!-- Lift kolonları ve araç -->
+        <rect x="275" y="12" width="10" height="145" fill="#1e2430"/>
+        <rect x="488" y="12" width="10" height="145" fill="#1e2430"/>
+        <rect x="285" y="112" width="203" height="7" fill="#2a3242"/>
+        <path d="M308,108 Q334,76 385,70 Q432,66 472,82 Q495,90 508,108 Z" fill="#171b24" stroke="#374151" stroke-width="1.3"/>
+        <rect x="0" y="0" width="540" height="165" fill="url(#liftFade)"/>
+      </svg>
+    </div>
   </div>
 
   <!-- 2. VERESİYE DEFTERİ -->
@@ -295,7 +1074,7 @@
   <!-- 3. KASA & SARF MALZEME NET KÂR -->
   <div id="tab-kasa" class="section">
     <div class="card">
-      <h3 style="margin-bottom:10px;color:var(--primary)">Kasa &amp; Sarf Malzeme Girişi</h3>
+      <h3 style="margin-bottom:10px;color:var(--gold)">Kasa &amp; Sarf Malzeme Girişi</h3>
       <div class="form-group">
         <label>Tür</label>
         <select id="cashType">
@@ -312,7 +1091,7 @@
         <label>Açıklama</label>
         <input type="text" id="cashNote" placeholder="Örn: Pasta + keçe alımı">
       </div>
-      <button class="btn btn-success" id="btnAddCash">Kasa Kaydı Ekle</button>
+      <button type="button" class="btn btn-success" id="btnAddCash">Kasa Kaydı Ekle</button>
     </div>
     <div class="card">
       <h3 style="margin-bottom:10px">Kasa Hareketleri</h3>
@@ -323,7 +1102,7 @@
   <!-- 4. HIZLI FİYAT TEKLİFİ -->
   <div id="tab-teklif" class="section">
     <div class="card">
-      <h3 style="margin-bottom:10px;color:var(--primary)">Hızlı Fiyat Teklifi</h3>
+      <h3 style="margin-bottom:10px;color:var(--gold)">Hızlı Fiyat Teklifi</h3>
       <div class="form-group">
         <label>Hazır İşlem Seç</label>
         <select id="quotePreset">
@@ -346,7 +1125,7 @@
           <input type="number" id="quoteItemPrice" placeholder="0">
         </div>
       </div>
-      <button class="btn btn-sm" id="btnAddQuoteItem" style="margin-bottom:12px">+ Kalem Ekle</button>
+      <button type="button" class="btn btn-sm" id="btnAddQuoteItem" style="margin-bottom:12px">+ Kalem Ekle</button>
       <div id="quoteItemsList"></div>
       <div class="quote-total-bar">
         <strong>Toplam Teklif:</strong>
@@ -362,8 +1141,8 @@
         <input type="tel" id="quotePhone" placeholder="Müşteri Telefon (WhatsApp)">
       </div>
       <div class="row-actions">
-        <button class="btn btn-wa" id="btnSendQuoteWA">WhatsApp Teklif Gönder</button>
-        <button class="btn btn-success" id="btnQuoteToJob">İş Emrine Çevir</button>
+        <button type="button" class="btn btn-wa" id="btnSendQuoteWA">WhatsApp Teklif Gönder</button>
+        <button type="button" class="btn btn-success" id="btnQuoteToJob">İş Emrine Çevir</button>
       </div>
     </div>
   </div>
@@ -371,10 +1150,10 @@
   <!-- 5. PLAKA GEÇMİŞİ -->
   <div id="tab-plaka" class="section">
     <div class="card">
-      <h3 style="margin-bottom:10px;color:var(--primary)">Plaka Geçmişi Sorgula</h3>
+      <h3 style="margin-bottom:10px;color:var(--gold)">Plaka Geçmişi Sorgula</h3>
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <input type="text" id="plateQueryInput" placeholder="Plaka yazın..." style="text-transform:uppercase">
-        <button class="btn" id="btnSearchPlate">Sorgula</button>
+        <button type="button" class="btn" id="btnSearchPlate">Sorgula</button>
       </div>
       <div id="plateQueryResult"><p class="muted">Geçmiş kayıtları görmek için plaka girin.</p></div>
     </div>
@@ -383,7 +1162,7 @@
   <!-- 6. ÇALIŞAN PUANTAJ -->
   <div id="tab-puantaj" class="section">
     <div class="card">
-      <h3 style="margin-bottom:10px;color:var(--primary)">Çalışan &amp; Çırak Puantaj</h3>
+      <h3 style="margin-bottom:10px;color:var(--gold)">Çalışan &amp; Çırak Puantaj</h3>
       <div class="sub-grid-2">
         <div class="form-group">
           <label>Çalışan Adı</label>
@@ -394,7 +1173,7 @@
           <input type="number" id="staffDaily" placeholder="0">
         </div>
       </div>
-      <button class="btn btn-success" id="btnAddStaff">Çalışan Ekle</button>
+      <button type="button" class="btn btn-success" id="btnAddStaff">Çalışan Ekle</button>
     </div>
     <div id="staffList"></div>
   </div>
@@ -402,7 +1181,7 @@
   <!-- 7. MALZEME STOĞU -->
   <div id="tab-stok" class="section">
     <div class="card">
-      <h3 style="margin-bottom:10px;color:var(--primary)">Malzeme Stoğu</h3>
+      <h3 style="margin-bottom:10px;color:var(--gold)">Malzeme Stoğu</h3>
       <div class="sub-grid-3">
         <div class="form-group">
           <label>Malzeme Adı</label>
@@ -413,7 +1192,7 @@
           <input type="number" id="stockQty" placeholder="1">
         </div>
       </div>
-      <button class="btn btn-success" id="btnAddStock">Stoğa Ekle</button>
+      <button type="button" class="btn btn-success" id="btnAddStock">Stoğa Ekle</button>
     </div>
     <div id="stockList"></div>
   </div>
@@ -421,7 +1200,7 @@
   <!-- 8. RANDEVULAR -->
   <div id="tab-randevu" class="section">
     <div class="card">
-      <h3 style="margin-bottom:10px;color:var(--primary)">Randevu Ekle</h3>
+      <h3 style="margin-bottom:10px;color:var(--gold)">Randevu Ekle</h3>
       <div class="form-group">
         <label>Müşteri &amp; Plaka</label>
         <input type="text" id="appCustomer" placeholder="Ad Soyad - 02 ABC 123">
@@ -434,11 +1213,31 @@
         <label>İşlem Notu</label>
         <input type="text" id="appNote" placeholder="Yapılacak işlem">
       </div>
-      <button class="btn btn-success" id="btnAddApp">Randevu Kaydet</button>
+      <button type="button" class="btn btn-success" id="btnAddApp">Randevu Kaydet</button>
     </div>
     <div id="appList"></div>
   </div>
 </div>
+
+<!-- ALT SABİT NAVİGASYON BARI (Ana Sayfa | Raporlar | Ayarlar | Diğer) -->
+<nav class="bottom-nav" id="bottomNav">
+  <button type="button" class="bnav-btn active" data-bnav="home">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3l9-8z"/></svg>
+    <span>Ana Sayfa</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="reports">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="3.5" height="9" rx="1"/><rect x="10.25" y="6" width="3.5" height="14" rx="1"/><rect x="16.5" y="3" width="3.5" height="17" rx="1"/></svg>
+    <span>Raporlar</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="settings">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Ayarlar</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="other">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    <span>Diğer</span>
+  </button>
+</nav>
 
 <script>
 (function() {
@@ -473,7 +1272,6 @@
       if (memoryFallback) db = JSON.parse(memoryFallback);
     }
   }
-
 
   const FIREBASE_BASE = 'https://cello-app-a1150-default-rtdb.firebaseio.com';
   const FB_DATA_URL = FIREBASE_BASE + '/cello_full_app.json';
@@ -545,7 +1343,6 @@
     window.open(url, '_blank');
   }
 
-
   const PIN_KEY = 'cello_pin_v1';
   let activePin = localStorage.getItem(PIN_KEY) || '1453';
   let enteredPin = '';
@@ -609,14 +1406,50 @@
     syncAuthView();
   });
 
+  document.getElementById('btnNotifications').addEventListener('click', function() {
+    const openCredits = db.jobs.filter(j => (j.total - j.paid) > 0).length;
+    const appsCount = db.appointments.length;
+    alert(`Cello Oto Servis Bildirimleri:
+• Açık Veresiye Kaydı: ${openCredits}
+• Bekleyen Randevu: ${appsCount}`);
+  });
+
+  function activateTabById(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    if (targetBtn) {
+      targetBtn.classList.add('active');
+      targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    const targetSec = document.getElementById(tabId);
+    if (targetSec) targetSec.classList.add('active');
+    renderAll();
+  }
+
   document.getElementById('tabsBar').addEventListener('click', function(e) {
     const btn = e.target.closest('.tab-btn');
     if (!btn) return;
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    activateTabById(btn.dataset.tab);
+  });
+
+  document.getElementById('btnNextTab').addEventListener('click', function() {
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+    const curIdx = tabBtns.findIndex(b => b.classList.contains('active'));
+    const nextBtn = tabBtns[(curIdx + 1) % tabBtns.length];
+    if (nextBtn) activateTabById(nextBtn.dataset.tab);
+  });
+
+  document.getElementById('bottomNav').addEventListener('click', function(e) {
+    const btn = e.target.closest('.bnav-btn');
+    if (!btn) return;
+    document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
-    renderAll();
+    const mode = btn.dataset.bnav;
+    if (mode === 'home') activateTabById('tab-jobs');
+    else if (mode === 'reports') activateTabById('tab-kasa');
+    else if (mode === 'settings') activateTabById('tab-stok');
+    else if (mode === 'other') activateTabById('tab-randevu');
   });
 
   function readCompressedImage(file, callback) {
@@ -787,7 +1620,7 @@
     });
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="card"><p class="muted">Henüz iş emri kaydı bulunmuyor.</p></div>';
+      listEl.innerHTML = `<div class="empty-info-bar"><span class="info-circle-badge">i</span><span>Henüz iş emri kaydı bulunmuyor.</span></div>`;
       return;
     }
 
@@ -824,10 +1657,10 @@
             <span>Kalan: <strong style="color:${kalan > 0 ? 'var(--danger)' : 'var(--muted)'}">${fmtMoney(kalan)}</strong></span>
           </div>
           <div class="row-actions">
-            <button class="btn btn-sm btn-wa" data-action="wa-ready" data-id="${j.id}">WA Hazır Mesajı</button>
-            <button class="btn btn-sm btn-wa" data-action="wa-receipt" data-id="${j.id}">WA Fiş Gönder</button>
-            <button class="btn btn-sm btn-secondary" data-action="edit" data-id="${j.id}">Düzenle</button>
-            <button class="btn btn-sm btn-danger" data-action="delete" data-id="${j.id}">Sil</button>
+            <button type="button" class="btn btn-sm btn-wa" data-action="wa-ready" data-id="${j.id}">WA Hazır Mesajı</button>
+            <button type="button" class="btn btn-sm btn-wa" data-action="wa-receipt" data-id="${j.id}">WA Fiş Gönder</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-action="edit" data-id="${j.id}">Düzenle</button>
+            <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${j.id}">Sil</button>
           </div>
         </div>
       `;
@@ -894,8 +1727,8 @@
           </div>
           <div class="muted">${d.date} • ${d.desc || ''}</div>
           <div class="row-actions">
-            <button class="btn btn-sm btn-success" data-vaction="pay" data-id="${d.id}">Tahsilat Al</button>
-            <button class="btn btn-sm btn-wa" data-vaction="remind" data-id="${d.id}">WA Hatırlat</button>
+            <button type="button" class="btn btn-sm btn-success" data-vaction="pay" data-id="${d.id}">Tahsilat Al</button>
+            <button type="button" class="btn btn-sm btn-wa" data-vaction="remind" data-id="${d.id}">WA Hatırlat</button>
           </div>
         </div>
       `;
@@ -947,7 +1780,7 @@
       return;
     }
     el.innerHTML = db.cash.map(c => {
-      const color = c.type === 'Gelir' ? 'var(--success)' : (c.type === 'Sarf' ? '#60a5fa' : 'var(--danger)');
+      const color = c.type === 'Gelir' ? 'var(--success)' : (c.type === 'Sarf' ? '#3898ff' : 'var(--danger)');
       return `
         <div class="list-divider">
           <div>
@@ -956,7 +1789,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px">
             <strong style="color:${color}">${c.type === 'Gelir' ? '+' : '-'}${fmtMoney(c.amount)}</strong>
-            <button class="btn btn-sm btn-danger" data-delcash="${c.id}">Sil</button>
+            <button type="button" class="btn btn-sm btn-danger" data-delcash="${c.id}">Sil</button>
           </div>
         </div>
       `;
@@ -988,7 +1821,7 @@
           <span>${item.name}</span>
           <div style="display:flex;align-items:center;gap:8px">
             <strong>${fmtMoney(item.price)}</strong>
-            <button class="btn btn-sm btn-danger" data-remquote="${idx}">X</button>
+            <button type="button" class="btn btn-sm btn-danger" data-remquote="${idx}">X</button>
           </div>
         </div>
       `;
@@ -1051,7 +1884,7 @@
     quoteItems = [];
     renderQuoteItems();
     saveData();
-    document.querySelector('[data-tab="tab-jobs"]').click();
+    activateTabById('tab-jobs');
     alert('Teklif iş emrine dönüştürüldü!');
   });
 
@@ -1098,9 +1931,9 @@
         </div>
         <div class="muted">Çalışılan Gün: <strong>${s.days}</strong> • Hakediş: <strong style="color:var(--success)">${fmtMoney(s.days * s.daily)}</strong></div>
         <div class="row-actions">
-          <button class="btn btn-sm btn-success" data-saction="plus" data-id="${s.id}">+1 Gün</button>
-          <button class="btn btn-sm btn-secondary" data-saction="reset" data-id="${s.id}">Sıfırla</button>
-          <button class="btn btn-sm btn-danger" data-saction="del" data-id="${s.id}">Sil</button>
+          <button type="button" class="btn btn-sm btn-success" data-saction="plus" data-id="${s.id}">+1 Gün</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-saction="reset" data-id="${s.id}">Sıfırla</button>
+          <button type="button" class="btn btn-sm btn-danger" data-saction="del" data-id="${s.id}">Sil</button>
         </div>
       </div>
     `).join('');
@@ -1139,9 +1972,9 @@
           <div class="muted">Adet: <strong>${s.qty}</strong></div>
         </div>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-sm btn-secondary" data-staction="dec" data-id="${s.id}">-1</button>
-          <button class="btn btn-sm" data-staction="inc" data-id="${s.id}">+1</button>
-          <button class="btn btn-sm btn-danger" data-staction="del" data-id="${s.id}">Sil</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-staction="dec" data-id="${s.id}">-1</button>
+          <button type="button" class="btn btn-sm" data-staction="inc" data-id="${s.id}">+1</button>
+          <button type="button" class="btn btn-sm btn-danger" data-staction="del" data-id="${s.id}">Sil</button>
         </div>
       </div>
     `).join('');
@@ -1181,7 +2014,7 @@
           <strong>${a.customer}</strong>
           <div class="muted">${a.date ? a.date.replace('T', ' ') : ''} • ${a.note || ''}</div>
         </div>
-        <button class="btn btn-sm btn-danger" data-delapp="${a.id}">Sil</button>
+        <button type="button" class="btn btn-sm btn-danger" data-delapp="${a.id}">Sil</button>
       </div>
     `).join('');
   }
@@ -1248,10 +2081,135 @@
     renderAppointments();
   }
 
+
+  const FB_CHAT_URL = FIREBASE_BASE + '/cello_live_chat.json';
+  const CHAT_NICK_KEY = 'cello_chat_nick_v1';
+  const CHAT_UID_KEY = 'cello_chat_uid_v1';
+
+  let myChatUid = localStorage.getItem(CHAT_UID_KEY);
+  if (!myChatUid) {
+    myChatUid = 'u_' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(CHAT_UID_KEY, myChatUid);
+  }
+
+  const nickInput = document.getElementById('celloChatNick');
+  nickInput.value = localStorage.getItem(CHAT_NICK_KEY) || '';
+  nickInput.addEventListener('input', function() {
+    localStorage.setItem(CHAT_NICK_KEY, this.value.trim());
+  });
+
+  let chatMessages = [];
+  let lastChatHash = '';
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderChatBox(forceScroll) {
+    const box = document.getElementById('celloChatBox');
+    if (!box) return;
+    const hash = JSON.stringify(chatMessages);
+    if (!forceScroll && hash === lastChatHash) return;
+    const wasAtBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 40;
+    lastChatHash = hash;
+
+    if (!chatMessages.length) {
+      box.innerHTML = '<div class="muted" style="text-align:center;padding:12px 0">Henüz mesaj yok. İlk mesajı yaz!</div>';
+      return;
+    }
+
+    box.innerHTML = chatMessages.map(m => {
+      const isMine = m.uid === myChatUid;
+      return `
+        <div class="chat-msg ${isMine ? 'mine' : 'theirs'}">
+          <div class="chat-meta">
+            <strong>${escapeHtml(m.sender || 'Misafir')}</strong>
+            <span>${escapeHtml(m.time || '')}</span>
+          </div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>
+      `;
+    }).join('');
+
+    if (forceScroll || wasAtBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  async function fetchLiveChat(forceScroll) {
+    try {
+      const res = await fetch(FB_CHAT_URL + '?t=' + Date.now());
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data) {
+        chatMessages = [];
+      } else if (Array.isArray(data)) {
+        chatMessages = data.filter(Boolean);
+      } else if (typeof data === 'object') {
+        chatMessages = Object.values(data).filter(Boolean).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      }
+      document.getElementById('celloChatStatus').textContent = 'Canlı • ' + chatMessages.length;
+      renderChatBox(forceScroll);
+    } catch (e) {
+      document.getElementById('celloChatStatus').textContent = 'Bağlanıyor...';
+    }
+  }
+
+  async function sendLiveChatMessage() {
+    const inp = document.getElementById('celloChatInput');
+    const text = (inp.value || '').trim();
+    if (!text) return;
+    const sender = (nickInput.value || '').trim() || 'Cello';
+    localStorage.setItem(CHAT_NICK_KEY, sender);
+
+    const msg = {
+      uid: myChatUid,
+      sender,
+      text,
+      ts: Date.now(),
+      time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+    };
+
+    inp.value = '';
+    chatMessages.push(msg);
+    renderChatBox(true);
+
+    try {
+      await fetch(FB_CHAT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(msg)
+      });
+      fetchLiveChat(true);
+    } catch (e) {}
+  }
+
+  document.getElementById('btnChatSend').addEventListener('click', sendLiveChatMessage);
+  document.getElementById('celloChatInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendLiveChatMessage();
+    }
+  });
+
+  document.getElementById('btnChatClear').addEventListener('click', async function() {
+    if (!confirm('Tüm sohbet geçmişi silinsin mi?')) return;
+    chatMessages = [];
+    renderChatBox(true);
+    try {
+      await fetch(FB_CHAT_URL, { method: 'DELETE' });
+    } catch (e) {}
+  });
+
   loadData();
   renderKrokiSelection();
   syncAuthView();
   syncCloudNow();
+  fetchLiveChat(true);
+  setInterval(() => fetchLiveChat(false), 2000);
   setInterval(syncCloudNow, 12000);
 })();
 </script>
