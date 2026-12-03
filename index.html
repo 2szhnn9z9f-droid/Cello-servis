@@ -780,6 +780,92 @@
   .list-divider { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
   .list-divider:last-child { border-bottom: none; }
   .quote-total-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  /* GELİR GİDER GRAFİĞİ & TAKVİM DÖNEM SEÇİCİ */
+  .period-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .period-btn {
+    background: rgba(24, 28, 37, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #c9d1df;
+    border-radius: 10px;
+    padding: 8px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .period-btn.active {
+    background: linear-gradient(180deg, #f5b233 0%, #cf7b06 100%);
+    color: #111317;
+    border-color: rgba(255, 224, 130, 0.65);
+    box-shadow: 0 3px 12px rgba(245, 166, 35, 0.28);
+  }
+  .calendar-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    background: rgba(15, 18, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .calendar-picker-row label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .calendar-picker-row input[type="date"] {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    border-radius: 9px;
+    background: rgba(26, 30, 40, 0.95);
+    border: 1px solid rgba(245, 166, 35, 0.3);
+    color: var(--text);
+  }
+  .period-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .period-mini-box {
+    background: rgba(14, 17, 23, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .period-mini-box .pm-label {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .period-mini-box .pm-val {
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  .grafik-canvas-box {
+    position: relative;
+    width: 100%;
+    height: 195px;
+    border-radius: 12px;
+    background: rgba(9, 11, 16, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 8px;
+    overflow: hidden;
+  }
+  #kasaGrafikCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
 
 
   .cello-chat-card {
@@ -1356,6 +1442,45 @@
       </div>
       <button type="button" class="btn btn-success" id="btnAddCash">Kasa Kaydı Ekle</button>
     </div>
+    <div class="card" id="kasaGrafikCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
+        <h3 style="color:var(--gold);font-size:15px">Gelir / Gider Grafiği</h3>
+        <span class="muted" id="grafikSelectedLabel">Bu Ay</span>
+      </div>
+
+      <div class="period-bar" id="grafikPeriodBar">
+        <button type="button" class="period-btn" data-period="day">Bugün</button>
+        <button type="button" class="period-btn active" data-period="month">Bu Ay</button>
+        <button type="button" class="period-btn" data-period="year">Bu Yıl</button>
+        <button type="button" class="period-btn" data-period="all">Tümü</button>
+      </div>
+
+      <div class="calendar-picker-row">
+        <label for="grafikDateInput">📅 Takvim:</label>
+        <input type="date" id="grafikDateInput">
+        <button type="button" class="btn btn-sm btn-secondary" id="btnGrafikToday">Bugün</button>
+      </div>
+
+      <div class="period-summary-strip">
+        <div class="period-mini-box">
+          <div class="pm-label">Gelir</div>
+          <div class="pm-val" style="color:var(--success)" id="grafikIncomeVal">0 ₺</div>
+        </div>
+        <div class="period-mini-box">
+          <div class="pm-label">Gider + Sarf</div>
+          <div class="pm-val" style="color:var(--danger)" id="grafikExpenseVal">0 ₺</div>
+        </div>
+        <div class="period-mini-box">
+          <div class="pm-label">Net Kâr</div>
+          <div class="pm-val" style="color:var(--gold)" id="grafikNetVal">0 ₺</div>
+        </div>
+      </div>
+
+      <div class="grafik-canvas-box">
+        <canvas id="kasaGrafikCanvas"></canvas>
+      </div>
+    </div>
+
     <div class="card">
       <h3 style="margin-bottom:10px">Kasa Hareketleri</h3>
       <div id="cashList"></div>
@@ -2103,6 +2228,157 @@
     renderAll();
   });
 
+  let grafikPeriod = 'month';
+  const grafikDateInput = document.getElementById('grafikDateInput');
+  if (grafikDateInput) {
+    grafikDateInput.value = new Date().toISOString().slice(0, 10);
+  }
+
+  function parseTrDateParts(dateStr) {
+    if (!dateStr) return null;
+    if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
+      return { y, m, d };
+    }
+    const parts = String(dateStr).split(/[./-]/);
+    if (parts.length >= 3) {
+      const d = Number(parts[0]);
+      const m = Number(parts[1]);
+      const y = Number(parts[2]);
+      if (y && m && d) return { y, m, d };
+    }
+    return null;
+  }
+
+  function getSelectedDateParts() {
+    const val = grafikDateInput && grafikDateInput.value ? grafikDateInput.value : new Date().toISOString().slice(0, 10);
+    const [y, m, d] = val.split('-').map(Number);
+    return { y, m, d };
+  }
+
+  function getPeriodTotals() {
+    const sel = getSelectedDateParts();
+    let income = 0;
+    let expense = 0;
+
+    function matchesPeriod(dp) {
+      if (!dp) return grafikPeriod === 'all';
+      if (grafikPeriod === 'day') return dp.y === sel.y && dp.m === sel.m && dp.d === sel.d;
+      if (grafikPeriod === 'month') return dp.y === sel.y && dp.m === sel.m;
+      if (grafikPeriod === 'year') return dp.y === sel.y;
+      return true;
+    }
+
+    (db.jobs || []).forEach(j => {
+      const paid = Number(j.paid) || 0;
+      if (paid > 0) {
+        const dp = parseTrDateParts(j.date);
+        if (matchesPeriod(dp)) income += paid;
+      }
+    });
+
+    (db.cash || []).forEach(c => {
+      const amt = Number(c.amount) || 0;
+      const dp = parseTrDateParts(c.date);
+      if (!matchesPeriod(dp)) return;
+      if (c.type === 'Gelir') income += amt;
+      else expense += amt;
+    });
+
+    return { income, expense, net: income - expense };
+  }
+
+  function renderKasaGrafik() {
+    const cv = document.getElementById('kasaGrafikCanvas');
+    if (!cv) return;
+    const parent = cv.parentElement;
+    const rect = parent.getBoundingClientRect();
+    const w = Math.max(220, rect.width - 16);
+    const h = Math.max(120, rect.height - 16);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.floor(w * dpr);
+    cv.height = Math.floor(h * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const sel = getSelectedDateParts();
+    const monthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    const mName = monthNames[(sel.m || 1) - 1] || '';
+    const labelMap = {
+      day: `${String(sel.d).padStart(2,'0')}.${String(sel.m).padStart(2,'0')}.${sel.y}`,
+      month: `${mName} ${sel.y}`,
+      year: `${sel.y} Yılı`,
+      all: 'Tüm Zamanlar'
+    };
+    const lblEl = document.getElementById('grafikSelectedLabel');
+    if (lblEl) lblEl.textContent = labelMap[grafikPeriod] || 'Bu Ay';
+
+    const { income, expense, net } = getPeriodTotals();
+    document.getElementById('grafikIncomeVal').textContent = fmtMoney(income);
+    document.getElementById('grafikExpenseVal').textContent = fmtMoney(expense);
+    const netEl = document.getElementById('grafikNetVal');
+    netEl.textContent = fmtMoney(net);
+    netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+
+    const bars = [
+      { label: 'Gelir', val: income, color: '#16c784' },
+      { label: 'Gider+Sarf', val: expense, color: '#ff3b5c' },
+      { label: 'Net Kâr', val: Math.max(0, net), color: '#f5a623' }
+    ];
+    const maxVal = Math.max(100, ...bars.map(b => b.val));
+    const baseY = h - 28;
+    const maxBarH = h - 54;
+    const slotW = w / bars.length;
+    const barW = Math.min(54, slotW * 0.46);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(8, baseY);
+    ctx.lineTo(w - 8, baseY);
+    ctx.stroke();
+
+    bars.forEach((b, i) => {
+      const cx = slotW * i + slotW / 2;
+      const bh = Math.max(4, Math.round((b.val / maxVal) * maxBarH));
+      const bx = cx - barW / 2;
+      const by = baseY - bh;
+
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, barW, bh, [7, 7, 2, 2]);
+      ctx.fill();
+
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtMoney(b.val), cx, Math.max(12, by - 5));
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '600 11px -apple-system, sans-serif';
+      ctx.fillText(b.label, cx, h - 10);
+    });
+  }
+
+  document.getElementById('grafikPeriodBar')?.addEventListener('click', function(e) {
+    const btn = e.target.closest('.period-btn');
+    if (!btn) return;
+    document.querySelectorAll('#grafikPeriodBar .period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    grafikPeriod = btn.dataset.period;
+    renderKasaGrafik();
+  });
+
+  grafikDateInput?.addEventListener('change', function() {
+    renderKasaGrafik();
+  });
+
+  document.getElementById('btnGrafikToday')?.addEventListener('click', function() {
+    if (grafikDateInput) grafikDateInput.value = new Date().toISOString().slice(0, 10);
+    renderKasaGrafik();
+  });
+
   function renderCash() {
     const el = document.getElementById('cashList');
     if (!db.cash.length) {
@@ -2125,6 +2401,7 @@
       `;
     }).join('');
   }
+    renderKasaGrafik();
 
   document.getElementById('cashList').addEventListener('click', function(e) {
     const btn = e.target.closest('button');
