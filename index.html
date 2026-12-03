@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CELLO OTO SERVİS | Servis Yönetim Sistemi</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --sidebar: #0d1322;
+    --card: #121a2d;
+    --card-2: #18223a;
+    --border: #23304d;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #f97316;
+    --accent-soft: rgba(249, 115, 22, 0.14);
+    --accent-hover: #ea580c;
+    --success: #10b981;
+    --success-soft: rgba(16, 185, 129, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --info: #3b82f6;
+    --info-soft: rgba(59, 130, 246, 0.14);
+    --whatsapp: #22c55e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 90px;
+    line-height: 1.45;
+  }
+
+  /* Üst Kurumsal Bar */
+  .topbar {
+    background: rgba(13, 19, 34, 0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.28);
+  }
+
+  .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .logo-box svg {
+    width: 26px;
+    height: 26px;
+    fill: #fff;
+  }
+
+  .logo-edit-badge {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: rgba(0,0,0,0.78);
+    color: #fff;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-top-left-radius: 5px;
+  }
+
+  .brand-info h1 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #fff;
+  }
+
+  .top-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* Buton Sistemi */
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #fff;
+    transition: all 0.16s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-accent { background: var(--accent); box-shadow: 0 2px 10px rgba(249,115,22,0.25); }
+  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-success { background: var(--success); }
+  .btn-danger { background: var(--danger); }
+  .btn-info { background: var(--info); }
+  .btn-whatsapp { background: var(--whatsapp); color: #052e16; font-weight: 700; }
+  .btn-surface { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+  .btn-surface:hover { border-color: #3b4e7a; }
+  .btn-sm { padding: 6px 10px; font-size: 0.75rem; border-radius: 7px; }
+
+  /* Navigasyon Sekmeleri */
+  .nav-strip {
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: #3b4e7a; }
+  .nav-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 10px rgba(249,115,22,0.25);
+  }
+
+  /* Ana Konteyner */
+  .main-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* Üst KPI Özet Kartları */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media(min-width: 720px) {
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 4px; height: 100%;
+    background: var(--accent);
+  }
+  .kpi-card.kpi-danger::after { background: var(--danger); }
+  .kpi-card.kpi-info::after { background: var(--info); }
+  .kpi-card.kpi-success::after { background: var(--success); }
+
+  .kpi-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+  .kpi-val { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.3px; }
+  .kpi-sub { font-size: 0.71rem; color: var(--muted); margin-top: 3px; }
+
+  /* Paneller ve Kartlar */
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .helper-note {
+    background: var(--info-soft);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #bfdbfe;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    margin-bottom: 14px;
+  }
+
+  /* Inline Form Çekmecesi */
+  .form-drawer {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .form-drawer.open { display: block; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media(min-width: 680px) {
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .col-full { grid-column: 1 / -1; }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .input-group label {
+    font-size: 0.77rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  input, select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Filtre & Arama Barı */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-bar input { flex: 1; min-width: 180px; }
+  .filter-bar select { width: auto; min-width: 140px; }
+
+  /* İş Emri Kartı */
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.15s;
+  }
+  .job-card:hover { border-color: #364973; }
+
+  .plate-badge {
+    background: #fff;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 0.9rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border-left: 5px solid #1d4ed8;
+    letter-spacing: 0.6px;
+    display: inline-block;
+  }
+
+  .status-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+  .st-bekliyor { background: var(--accent-soft); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+  .st-islemde { background: var(--info-soft); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .st-bitti { background: var(--success-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+
+  /* 2D Hasar Krokisi */
+  .kroki-container {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .car-svg-box {
+    width: 210px;
+    height: 305px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .car-part-zone {
+    fill: var(--card-2);
+    stroke: #64748b;
+    stroke-width: 2;
+    transition: 0.15s;
+  }
+  .car-part-zone:hover { fill: #263559; }
+  .car-part-zone.marked {
+    fill: rgba(239, 68, 68, 0.55);
+    stroke: #ef4444;
+  }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+  .dmg-tag {
+    background: var(--danger-soft);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  /* Fotoğraf Alanı */
+  .photo-pair {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .photo-card {
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .photo-card img {
+    max-width: 100%;
+    max-height: 130px;
+    border-radius: 8px;
+    margin-top: 8px;
+    object-fit: cover;
+  }
+
+  /* Plaka Uyarısı */
+  .history-notice {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #fed7aa;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    margin-top: 6px;
+    display: none;
+  }
+
+  /* Liste Satırları */
+  .data-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .fin-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--bg);
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.82rem;
+  }
+
+  .muted { color: var(--muted); font-size: 0.8rem; }
+  .sep { height: 1px; background: var(--border); margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<!-- ÜST KURUMSAL BAR & LOGO ALANI -->
+<header class="topbar">
+  <div class="brand-area">
+    <div class="logo-box" id="logoContainer" title="Logonu yüklemek için dokun">
+      <svg id="defaultLogoSvg" viewBox="0 0 24 24">
+        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+      </svg>
+      <img id="customLogoImg" style="display:none" alt="Cello Oto Servis Logo">
+      <span class="logo-edit-badge">Logo</span>
+    </div>
+    <input type="file" id="logoFileInput" accept="image/*" style="display:none">
+    <div class="brand-info">
+      <h1>CELLO OTO SERVİS</h1>
+    </div>
+  </div>
+
+  <div class="top-controls">
+    <button class="btn btn-surface btn-sm" id="btnLogoUpload">Logo Yükle</button>
+    <button class="btn btn-surface btn-sm" id="btnExportJson">Yedek Al</button>
+    <button class="btn btn-surface btn-sm" id="btnImportJson">Yükle</button>
+    <input type="file" id="importJsonInput" accept=".json" style="display:none">
+  </div>
+</header>
+
+<!-- NAVİGASYON SEKMELERİ -->
+<nav class="nav-strip" id="navStrip">
+  <button class="nav-tab active" data-view="secJobs">İş Emirleri</button>
+  <button class="nav-tab" data-view="secVeresiye">Veresiye Defteri</button>
+  <button class="nav-tab" data-view="secKasa">Kasa & Net Kâr</button>
+  <button class="nav-tab" data-view="secTeklif">Hızlı Fiyat Teklifi</button>
+  <button class="nav-tab" data-view="secPlaka">Plaka Geçmişi</button>
+  <button class="nav-tab" data-view="secPuantaj">Personel Puantaj</button>
+  <button class="nav-tab" data-view="secStok">Malzeme Stoğu</button>
+  <button class="nav-tab" data-view="secRandevu">Randevular</button>
+</nav>
+
+<main class="main-wrap">
+
+  <!-- ÜST ÖZET KARTLARI (KPI) -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Dükkândaki Araçlar</div>
+      <div class="kpi-val" id="kpiActive">0</div>
+      <div class="kpi-sub">Bekleyen & İşlemdeki</div>
+    </div>
+    <div class="kpi-card kpi-danger">
+      <div class="kpi-label">Açık Veresiye Alacağı</div>
+      <div class="kpi-val" style="color:var(--danger)" id="kpiVeresiye">0 ₺</div>
+      <div class="kpi-sub">Tahsil edilecek bakiye</div>
+    </div>
+    <div class="kpi-card kpi-info">
+      <div class="kpi-label">Sarf Malzeme Maliyeti</div>
+      <div class="kpi-val" style="color:var(--info)" id="kpiSarf">0 ₺</div>
+      <div class="kpi-sub">Pasta, keçe, seramik vb.</div>
+    </div>
+    <div class="kpi-card kpi-success">
+      <div class="kpi-label">Net Kasa Kârı</div>
+      <div class="kpi-val" style="color:var(--success)" id="kpiNet">0 ₺</div>
+      <div class="kpi-sub">Tüm giderler düşülmüş</div>
+    </div>
+  </div>
+
+  <!-- 1. İŞ EMİRLERİ -->
+  <section id="secJobs" class="view-section active">
+    <div class="panel-header">
+      <h2 class="panel-title">Servis İş Emirleri</h2>
+      <button class="btn btn-accent" id="btnToggleJobDrawer">+ Yeni İş Emri Aç</button>
+    </div>
+
+    <!-- Arama ve Durum Filtresi -->
+    <div class="filter-bar">
+      <input type="text" id="jobSearchInput" placeholder="Plaka, müşteri adı veya işlem ara...">
+      <select id="jobFilterStatus">
+        <option value="ALL">Tüm Durumlar</option>
+        <option value="Bekliyor">Bekliyor</option>
+        <option value="İşlemde">İşlemde</option>
+        <option value="Bitti">Bitti / Teslime Hazır</option>
+      </select>
+    </div>
+
+    <!-- Inline Yeni / Düzenle İş Emri Çekmecesi -->
+    <div class="form-drawer" id="jobFormDrawer">
+      <div class="panel-header">
+        <span class="panel-title" id="drawerTitle">Yeni Araç Girişi / İş Emri</span>
+        <button class="btn btn-surface btn-sm" id="btnCancelJob">Kapat</button>
+      </div>
+      <input type="hidden" id="inpJobId">
+
+      <div class="form-grid">
+        <div class="input-group">
+          <label>Araç Plakası *</label>
+          <input type="text" id="inpPlate" placeholder="02 ABC 123" style="text-transform:uppercase">
+          <div class="history-notice" id="livePlateNotice"></div>
+        </div>
+        <div class="input-group">
+          <label>Araç Marka / Model / Renk</label>
+          <input type="text" id="inpCarModel" placeholder="Örn: Tofaş Doğan SLX Bordo">
+        </div>
+        <div class="input-group">
+          <label>Müşteri Adı Soyadı *</label>
+          <input type="text" id="inpCustomer" placeholder="Müşteri Adı">
+        </div>
+        <div class="input-group">
+          <label>Müşteri Telefonu (WhatsApp)</label>
+          <input type="tel" id="inpPhone" placeholder="05xx xxx xx xx">
+        </div>
+        <div class="input-group col-full">
+          <label>Yapılacak İşlemler & Ustaya Not</label>
+          <textarea id="inpDesc" rows="2" placeholder="Örn: Sağ ön kapı boyasız göçük düzeltme + komple pasta cila"></textarea>
+        </div>
+        <div class="input-group">
+          <label>Anlaşılan Toplam Tutar (₺)</label>
+          <input type="number" id="inpTotal" placeholder="0">
+        </div>
+        <div class="input-group">
+          <label>Alınan Peşinat / Ödeme (₺)</label>
+          <input type="number" id="inpPaid" placeholder="0">
+        </div>
+        <div class="input-group">
+          <label>Araç Durumu</label>
+          <select id="inpStatus">
+            <option value="Bekliyor">Bekliyor</option>
+            <option value="İşlemde">İşlemde</option>
+            <option value="Bitti">Bitti / Teslime Hazır</option>
+          </select>
+        </div>
+
+        <!-- Görsel Hasar Ekspertiz Krokisi -->
+        <div class="input-group col-full">
+          <label>Görsel Teslim Alma Krokisi (Hasarlı / İşlem Görecek Parçalara Dokunun)</label>
+          <div class="kroki-container">
+            <svg class="car-svg-box" viewBox="0 0 220 320" id="krokiSvg">
+              <path class="car-part-zone" data-part="Ön Tampon" d="M45,20 Q110,5 175,20 L168,45 Q110,35 52,45 Z"/>
+              <path class="car-part-zone" data-part="Motor Kaputu" d="M52,48 Q110,40 168,48 L162,105 L58,105 Z"/>
+              <polygon points="60,108 160,108 152,135 68,135" fill="#050811" stroke="#334155"/>
+              <rect class="car-part-zone" data-part="Tavan" x="68" y="138" width="84" height="75" rx="6"/>
+              <polygon points="68,216 152,216 160,242 60,242" fill="#050811" stroke="#334155"/>
+              <path class="car-part-zone" data-part="Bagaj Kapağı" d="M58,245 L162,245 L168,280 Q110,288 52,280 Z"/>
+              <path class="car-part-zone" data-part="Arka Tampon" d="M52,283 Q110,292 168,283 L175,305 Q110,316 45,305 Z"/>
+              <rect class="car-part-zone" data-part="Sol Ön Çamurluk" x="22" y="48" width="26" height="58" rx="4"/>
+              <rect class="car-part-zone" data-part="Sol Ön Kapı" x="22" y="110" width="26" height="62" rx="4"/>
+              <rect class="car-part-zone" data-part="Sol Arka Kapı" x="22" y="176" width="26" height="62" rx="4"/>
+              <rect class="car-part-zone" data-part="Sol Arka Çamurluk" x="22" y="242" width="26" height="42" rx="4"/>
+              <rect class="car-part-zone" data-part="Sağ Ön Çamurluk" x="172" y="48" width="26" height="58" rx="4"/>
+              <rect class="car-part-zone" data-part="Sağ Ön Kapı" x="172" y="110" width="26" height="62" rx="4"/>
+              <rect class="car-part-zone" data-part="Sağ Arka Kapı" x="172" y="176" width="26" height="62" rx="4"/>
+              <rect class="car-part-zone" data-part="Sağ Arka Çamurluk" x="172" y="242" width="26" height="42" rx="4"/>
+            </svg>
+            <div class="tag-list" id="krokiTags"></div>
+          </div>
+        </div>
+
+        <!-- Öncesi / Sonrası Fotoğraf -->
+        <div class="input-group col-full">
+          <label>Öncesi / Sonrası İşlem Fotoğrafları</label>
+          <div class="photo-pair">
+            <div class="photo-card">
+              <div class="muted">İşlem Öncesi</div>
+              <input type="file" id="inpBeforePhoto" accept="image/*" style="margin-top:6px;font-size:0.74rem">
+              <img id="imgBeforePrev" style="display:none">
+            </div>
+            <div class="photo-card">
+              <div class="muted">İşlem Sonrası</div>
+              <input type="file" id="inpAfterPhoto" accept="image/*" style="margin-top:6px;font-size:0.74rem">
+              <img id="imgAfterPrev" style="display:none">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group col-full">
+          <button class="btn btn-success" id="btnSubmitJob" style="width:100%;padding:12px;font-size:0.9rem">İş Emrini Kaydet</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="jobsListContainer"></div>
+  </section>
+
+  <!-- 2. VERESİYE DEFTERİ -->
+  <section id="secVeresiye" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Açık Veresiye & Alacak Takibi</h2>
+      </div>
+      <div class="helper-note">
+        Ödemesi tam alınmamış iş emirleri burada otomatik listelenir. Tahsilat girdikçe bakiye düşer, sıfırlanınca listeden kalkar.
+      </div>
+      <div id="veresiyeListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 3. KASA & SARF MALZEME NET KÂR ANALİZİ -->
+  <section id="secKasa" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Kasa, Sarf Malzeme & Net Kâr Yönetimi</h2>
+      </div>
+      <div class="helper-note">
+        İş emirlerinden aldığın ödemeler gelire otomatik eklenir. Dükkâna aldığın <strong>pasta, keçe, zımpara, seramik ilacı</strong> gibi sarf giderlerini buradan girerek gerçek net kârını görebilirsin.
+      </div>
+      <div class="form-grid">
+        <div class="input-group">
+          <label>Kasa Hareket Türü</label>
+          <select id="inpCashType">
+            <option value="Gelir">Ekstra Gelir (Harici Tahsilat)</option>
+            <option value="Sarf">Sarf Malzeme Gideri (Pasta, Keçe, Zımpara, Seramik)</option>
+            <option value="Gider">Genel Dükkân Gideri (Kira, Elektrik, Yemek)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Tutar (₺)</label>
+          <input type="number" id="inpCashAmt" placeholder="0">
+        </div>
+        <div class="input-group col-full">
+          <label>Açıklama</label>
+          <input type="text" id="inpCashNote" placeholder="Örn: 1 kutu kalın pasta + 2 adet yün keçe">
+        </div>
+        <div class="input-group col-full">
+          <button class="btn btn-accent" id="btnSaveCash">Kasa Kaydı Ekle</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title" style="margin-bottom:10px">Son Kasa ve Malzeme Hareketleri</h3>
+      <div id="cashListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 4. HIZLI FİYAT TEKLİFİ HESAPLAYICI -->
+  <section id="secTeklif" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Hızlı Fiyat Teklifi Oluşturucu</h2>
+      </div>
+      <div class="helper-note">
+        Müşteriye anında fiyat çıkarmak için kalemleri ekle; ister WhatsApp'tan teklif olarak gönder, ister müşteri onaylarsa tek tuşla <strong>İş Emrine Çevir</strong>.
+      </div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="input-group">
+          <label>Hazır İşlem Kalemi</label>
+          <select id="selQuotePreset">
+            <option value="">-- Hazır Listeden Seç --</option>
+            <option value="Boyasız Göçük Düzeltme (Tek Parça)|1500">Boyasız Göçük Düzeltme (Tek Parça) - 1.500 ₺</option>
+            <option value="Boyasız Göçük Düzeltme (Dolu Hasarı)|12000">Boyasız Göçük Düzeltme (Dolu Hasarı) - 12.000 ₺</option>
+            <option value="Komple Pasta Cila & Boya Koruma|4500">Komple Pasta Cila & Boya Koruma - 4.500 ₺</option>
+            <option value="Seramik Kaplama (3 Yıl Korumalı)|9000">Seramik Kaplama (3 Yıl Korumalı) - 9.000 ₺</option>
+            <option value="Far Temizliği & Parlatma|800">Far Temizliği & Parlatma - 800 ₺</option>
+            <option value="Lokal Kaporta Düzeltme|2500">Lokal Kaporta Düzeltme - 2.500 ₺</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>İşlem Açıklaması</label>
+          <input type="text" id="inpQuoteName" placeholder="Örn: Sol arka kapı göçük">
+        </div>
+        <div class="input-group">
+          <label>Fiyat (₺)</label>
+          <input type="number" id="inpQuotePrice" placeholder="1500">
+        </div>
+        <div class="input-group" style="justify-content:flex-end">
+          <button class="btn btn-accent" id="btnAddQuoteRow">+ Teklife Ekle</button>
+        </div>
+      </div>
+
+      <div id="quoteRowsContainer"></div>
+
+      <div class="sep"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span style="font-weight:700;font-size:1rem">Genel Teklif Toplamı:</span>
+        <span style="font-size:1.4rem;font-weight:800;color:var(--success)" id="quoteSumDisplay">0 ₺</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="input-group">
+          <input type="text" id="inpQuoteCust" placeholder="Müşteri Adı">
+        </div>
+        <div class="input-group">
+          <input type="text" id="inpQuotePlate" placeholder="Plaka (02 ABC 123)" style="text-transform:uppercase">
+        </div>
+        <div class="input-group">
+          <input type="tel" id="inpQuotePhone" placeholder="Müşteri Telefon (WhatsApp)">
+        </div>
+        <div class="input-group" style="display:flex;flex-direction:row;gap:8px">
+          <button class="btn btn-whatsapp" id="btnSendQuoteWa" style="flex:1">WhatsApp Teklif At</button>
+          <button class="btn btn-success" id="btnConvertQuote" style="flex:1">İş Emrine Çevir</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PLAKA GEÇMİŞİ SORGULAMA -->
+  <section id="secPlaka" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Plaka Sorgu & Araç Servis Geçmişi</h2>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <input type="text" id="inpSearchPlate" placeholder="Plaka girin (Örn: 02 ABC 123)..." style="text-transform:uppercase">
+        <button class="btn btn-accent" id="btnRunPlateSearch">Sorgula</button>
+      </div>
+      <div id="plateHistoryResults">
+        <p class="muted">Dükkâna daha önce giriş yapmış aracın plakasını yazarak geçmiş işlemlerini, işaretli hasarlarını ve ödeme geçmişini inceleyin.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PERSONEL PUANTAJ -->
+  <section id="secPuantaj" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Çalışan & Çırak Puantaj Takibi</h2>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="input-group">
+          <input type="text" id="inpStaffName" placeholder="Çalışan / Çırak Adı">
+        </div>
+        <div class="input-group">
+          <input type="number" id="inpStaffDaily" placeholder="Günlük Yevmiye (₺)">
+        </div>
+        <div class="input-group col-full">
+          <button class="btn btn-accent" id="btnAddStaff">Personel Ekle</button>
+        </div>
+      </div>
+      <div id="staffListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 7. MALZEME STOĞU -->
+  <section id="secStok" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Sarf Malzeme & Ürün Stoğu</h2>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="input-group">
+          <input type="text" id="inpStockName" placeholder="Malzeme Adı (Örn: Seramik Kaplama 50ml)">
+        </div>
+        <div class="input-group">
+          <input type="number" id="inpStockQty" placeholder="Mevcut Adet">
+        </div>
+        <div class="input-group col-full">
+          <button class="btn btn-accent" id="btnAddStock">Stoğa Ekle</button>
+        </div>
+      </div>
+      <div id="stockListContainer"></div>
+    </div>
+  </section>
+
+  <!-- 8. RANDEVULAR -->
+  <section id="secRandevu" class="view-section">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Müşteri Randevu Takvimi</h2>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="input-group">
+          <input type="text" id="inpAppCust" placeholder="Müşteri Adı & Plaka">
+        </div>
+        <div class="input-group">
+          <input type="datetime-local" id="inpAppDate">
+        </div>
+        <div class="input-group col-full">
+          <input type="text" id="inpAppNote" placeholder="Yapılacak İşlem Notu">
+        </div>
+        <div class="input-group col-full">
+          <button class="btn btn-accent" id="btnAddApp">Randevu Oluştur</button>
+        </div>
+      </div>
+      <div id="appListContainer"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function() {
+  const STORE_KEY = 'cello_oto_servis_index_v1';
+  let ramFallback = null;
+
+  let store = {
+    logo: '',
+    jobs: [],
+    cash: [],
+    staff: [],
+    stock: [],
+    appointments: []
+  };
+
+  let tempDamaged = [];
+  let tempBeforeImg = '';
+  let tempAfterImg = '';
+  let tempQuotes = [];
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        store = Object.assign(store, JSON.parse(raw));
+      } else if (ramFallback) {
+        store = JSON.parse(ramFallback);
+      }
+    } catch (e) {
+      if (ramFallback) store = JSON.parse(ramFallback);
+    }
+  }
+
+  function saveStore() {
+    const str = JSON.stringify(store);
+    ramFallback = str;
+    try {
+      localStorage.setItem(STORE_KEY, str);
+    } catch (e) {
+      alert('Tarayıcı depolama alanı doldu! Lütfen "Yedek Al" ile verilerinizi indirin.');
+    }
+  }
+
+  function formatTL(val) {
+    return (Number(val) || 0).toLocaleString('tr-TR') + ' ₺';
+  }
+
+  function cleanPhone(p) {
+    let d = (p || '').replace(/\D/g, '');
+    if (d.startsWith('0')) d = '9' + d;
+    else if (d.length === 10) d = '90' + d;
+    return d;
+  }
+
+  function triggerWhatsApp(phone, msg) {
+    const num = cleanPhone(phone);
+    const enc = encodeURIComponent(msg);
+    window.open(num ? `https://wa.me/${num}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank');
+  }
+
+  function renderLogo() {
+    const img = document.getElementById('customLogoImg');
+    const svg = document.getElementById('defaultLogoSvg');
+    if (store.logo) {
+      img.src = store.logo;
+      img.style.display = 'block';
+      svg.style.display = 'none';
+    } else {
+      img.style.display = 'none';
+      svg.style.display = 'block';
+    }
+  }
+
+  function openLogoPicker() {
+    document.getElementById('logoFileInput').click();
+  }
+
+  document.getElementById('logoContainer').addEventListener('click', openLogoPicker);
+  document.getElementById('btnLogoUpload').addEventListener('click', openLogoPicker);
+
+  document.getElementById('logoFileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const c = document.createElement('canvas');
+        const size = 240;
+        const scale = Math.min(1, size / Math.max(img.width, img.height));
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        store.logo = c.toDataURL('image/png', 0.85);
+        saveStore();
+        renderLogo();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('navStrip').addEventListener('click', function(e) {
+    if (!e.target.classList.contains('nav-tab')) return;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    e.target.classList.add('active');
+    document.getElementById(e.target.dataset.view).classList.add('active');
+    updateAllViews();
+  });
+
+  function compressImg(file, cb) {
+    const r = new FileReader();
+    r.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const c = document.createElement('canvas');
+        const scale = Math.min(1, 520 / img.width);
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.65));
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  document.getElementById('inpBeforePhoto').addEventListener('change', function(e) {
+    if (e.target.files[0]) {
+      compressImg(e.target.files[0], url => {
+        tempBeforeImg = url;
+        const el = document.getElementById('imgBeforePrev');
+        el.src = url; el.style.display = 'block';
+      });
+    }
+  });
+
+  document.getElementById('inpAfterPhoto').addEventListener('change', function(e) {
+    if (e.target.files[0]) {
+      compressImg(e.target.files[0], url => {
+        tempAfterImg = url;
+        const el = document.getElementById('imgAfterPrev');
+        el.src = url; el.style.display = 'block';
+      });
+    }
+  });
+
+  function renderKroki() {
+    document.querySelectorAll('.car-part-zone').forEach(el => {
+      if (tempDamaged.includes(el.dataset.part)) el.classList.add('marked');
+      else el.classList.remove('marked');
+    });
+    const tags = document.getElementById('krokiTags');
+    tags.innerHTML = tempDamaged.length
+      ? tempDamaged.map(p => `<span class="dmg-tag">${p}</span>`).join('')
+      : '<span class="muted">Hasarlı veya işlem görecek parça işaretlenmedi</span>';
+  }
+
+  document.getElementById('krokiSvg').addEventListener('click', function(e) {
+    if (!e.target.classList.contains('car-part-zone')) return;
+    const part = e.target.dataset.part;
+    if (tempDamaged.includes(part)) tempDamaged = tempDamaged.filter(x => x !== part);
+    else tempDamaged.push(part);
+    renderKroki();
+  });
+
+  function resetDrawer() {
+    document.getElementById('inpJobId').value = '';
+    document.getElementById('drawerTitle').textContent = 'Yeni Araç Girişi / İş Emri';
+    document.getElementById('inpPlate').value = '';
+    document.getElementById('inpCarModel').value = '';
+    document.getElementById('inpCustomer').value = '';
+    document.getElementById('inpPhone').value = '';
+    document.getElementById('inpDesc').value = '';
+    document.getElementById('inpTotal').value = '';
+    document.getElementById('inpPaid').value = '';
+    document.getElementById('inpStatus').value = 'Bekliyor';
+    document.getElementById('livePlateNotice').style.display = 'none';
+    tempDamaged = [];
+    tempBeforeImg = '';
+    tempAfterImg = '';
+    document.getElementById('imgBeforePrev').style.display = 'none';
+    document.getElementById('imgAfterPrev').style.display = 'none';
+    document.getElementById('inpBeforePhoto').value = '';
+    document.getElementById('inpAfterPhoto').value = '';
+    renderKroki();
+  }
+
+  document.getElementById('btnToggleJobDrawer').addEventListener('click', function() {
+    resetDrawer();
+    document.getElementById('jobFormDrawer').classList.toggle('open');
+  });
+
+  document.getElementById('btnCancelJob').addEventListener('click', function() {
+    document.getElementById('jobFormDrawer').classList.remove('open');
+  });
+
+  document.getElementById('inpPlate').addEventListener('input', function(e) {
+    const val = e.target.value.trim().toUpperCase();
+    const notice = document.getElementById('livePlateNotice');
+    if (val.length < 4) { notice.style.display = 'none'; return; }
+    const found = store.jobs.filter(j => (j.plate || '').toUpperCase() === val);
+    if (found.length) {
+      const last = found[found.length - 1];
+      notice.style.display = 'block';
+      notice.innerHTML = `<strong>Kayıtlı Araç (${found.length} geçmiş işlem):</strong> Son geliş ${last.date} — ${last.desc || 'İşlem yok'} (${formatTL(last.total)})`;
+      if (!document.getElementById('inpCustomer').value) document.getElementById('inpCustomer').value = last.customer || '';
+      if (!document.getElementById('inpPhone').value) document.getElementById('inpPhone').value = last.phone || '';
+      if (!document.getElementById('inpCarModel').value) document.getElementById('inpCarModel').value = last.car || '';
+    } else {
+      notice.style.display = 'none';
+    }
+  });
+
+  document.getElementById('btnSubmitJob').addEventListener('click', function() {
+    const plate = document.getElementById('inpPlate').value.trim().toUpperCase();
+    const customer = document.getElementById('inpCustomer').value.trim();
+    if (!plate || !customer) { alert('Plaka ve Müşteri Adı alanları zorunludur.'); return; }
+
+    const editId = document.getElementById('inpJobId').value;
+    const jobData = {
+      id: editId || Date.now().toString(),
+      date: editId ? (store.jobs.find(x => x.id === editId)?.date || new Date().toLocaleDateString('tr-TR')) : new Date().toLocaleDateString('tr-TR'),
+      plate,
+      car: document.getElementById('inpCarModel').value.trim(),
+      customer,
+      phone: document.getElementById('inpPhone').value.trim(),
+      desc: document.getElementById('inpDesc').value.trim(),
+      total: Number(document.getElementById('inpTotal').value) || 0,
+      paid: Number(document.getElementById('inpPaid').value) || 0,
+      status: document.getElementById('inpStatus').value,
+      damaged: [...tempDamaged],
+      beforeImg: tempBeforeImg,
+      afterImg: tempAfterImg
+    };
+
+    if (editId) {
+      const idx = store.jobs.findIndex(x => x.id === editId);
+      if (idx > -1) store.jobs[idx] = jobData;
+    } else {
+      store.jobs.unshift(jobData);
+    }
+
+    saveStore();
+    document.getElementById('jobFormDrawer').classList.remove('open');
+    updateAllViews();
+  });
+
+  document.getElementById('jobSearchInput').addEventListener('input', renderJobsList);
+  document.getElementById('jobFilterStatus').addEventListener('change', renderJobsList);
+
+  function renderJobsList() {
+    const container = document.getElementById('jobsListContainer');
+    const q = (document.getElementById('jobSearchInput').value || '').trim().toUpperCase();
+    const stFilter = document.getElementById('jobFilterStatus').value;
+
+    const filtered = store.jobs.filter(j => {
+      const matchStatus = stFilter === 'ALL' || j.status === stFilter;
+      const matchQuery = !q ||
+        (j.plate || '').toUpperCase().includes(q) ||
+        (j.customer || '').toUpperCase().includes(q) ||
+        (j.desc || '').toUpperCase().includes(q) ||
+        (j.car || '').toUpperCase().includes(q);
+      return matchStatus && matchQuery;
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="panel"><p class="muted">Aradığınız kriterlere uygun iş emri bulunamadı.</p></div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(j => {
+      const kalan = Math.max(0, (j.total || 0) - (j.paid || 0));
+      const pillClass = j.status === 'Bitti' ? 'st-bitti' : (j.status === 'İşlemde' ? 'st-islemde' : 'st-bekliyor');
+
+      const dmgHtml = (j.damaged && j.damaged.length)
+        ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">${j.damaged.map(d => `<span class="dmg-tag">${d}</span>`).join('')}</div>`
+        : '';
+
+      const photosHtml = (j.beforeImg || j.afterImg)
+        ? `<div class="photo-pair" style="margin-top:10px">
+            ${j.beforeImg ? `<div class="photo-card"><div class="muted">Öncesi</div><img src="${j.beforeImg}"></div>` : ''}
+            ${j.afterImg ? `<div class="photo-card"><div class="muted">Sonrası</div><img src="${j.afterImg}"></div>` : ''}
+           </div>`
+        : '';
+
+      return `
+        <div class="job-card">
+          <div class="panel-header" style="margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span class="plate-badge">${j.plate}</span>
+              <div>
+                <strong style="font-size:0.98rem">${j.customer}</strong>
+                <div class="muted">${j.car || 'Araç belirtilmedi'} • ${j.date}</div>
+              </div>
+            </div>
+            <span class="status-pill ${pillClass}">${j.status}</span>
+          </div>
+
+          <div style="font-size:0.88rem;color:#e2e8f0;margin-top:6px">${j.desc || 'İşlem açıklaması girilmedi'}</div>
+          ${dmgHtml}
+          ${photosHtml}
+
+          <div class="fin-strip">
+            <div>
+              <div class="muted">Toplam</div>
+              <strong>${formatTL(j.total)}</strong>
+            </div>
+            <div>
+              <div class="muted">Ödenen</div>
+              <strong style="color:var(--success)">${formatTL(j.paid)}</strong>
+            </div>
+            <div>
+              <div class="muted">Kalan</div>
+              <strong style="color:${kalan > 0 ? 'var(--danger)' : 'var(--muted)'}">${formatTL(kalan)}</strong>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-whatsapp btn-sm" data-act="wa-ready" data-id="${j.id}">WA Hazır Bildirimi</button>
+            <button class="btn btn-whatsapp btn-sm" data-act="wa-receipt" data-id="${j.id}">WA Fiş Gönder</button>
+            <button class="btn btn-surface btn-sm" data-act="edit" data-id="${j.id}">Düzenle</button>
+            <button class="btn btn-danger btn-sm" data-act="del" data-id="${j.id}">Sil</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('jobsListContainer').addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const job = store.jobs.find(x => x.id === btn.dataset.id);
+    if (!job) return;
+    const act = btn.dataset.act;
+
+    if (act === 'wa-ready') {
+      triggerWhatsApp(job.phone, `Merhaba ${job.customer}, ${job.plate} plakalı aracınızın işlemleri Cello Oto Servis'te tamamlanmıştır, teslim alabilirsiniz. İyi günler dileriz.`);
+    } else if (act === 'wa-receipt') {
+      const kalan = Math.max(0, job.total - job.paid);
+      triggerWhatsApp(job.phone, `*CELLO OTO SERVİS - İŞLEM FİŞİ*\nTarih: ${job.date}\nMüşteri: ${job.customer}\nPlaka: ${job.plate} (${job.car || '-'})\nİşlemler: ${job.desc || '-'}\nToplam Tutar: ${formatTL(job.total)}\nÖdenen: ${formatTL(job.paid)}\nKalan Bakiye: ${formatTL(kalan)}`);
+    } else if (act === 'edit') {
+      document.getElementById('inpJobId').value = job.id;
+      document.getElementById('drawerTitle').textContent = 'İş Emrini Düzenle';
+      document.getElementById('inpPlate').value = job.plate;
+      document.getElementById('inpCarModel').value = job.car || '';
+      document.getElementById('inpCustomer').value = job.customer;
+      document.getElementById('inpPhone').value = job.phone || '';
+      document.getElementById('inpDesc').value = job.desc || '';
+      document.getElementById('inpTotal').value = job.total;
+      document.getElementById('inpPaid').value = job.paid;
+      document.getElementById('inpStatus').value = job.status;
+      tempDamaged = [...(job.damaged || [])];
+      tempBeforeImg = job.beforeImg || '';
+      tempAfterImg = job.afterImg || '';
+      document.getElementById('imgBeforePrev').src = tempBeforeImg;
+      document.getElementById('imgBeforePrev').style.display = tempBeforeImg ? 'block' : 'none';
+      document.getElementById('imgAfterPrev').src = tempAfterImg;
+      document.getElementById('imgAfterPrev').style.display = tempAfterImg ? 'block' : 'none';
+      renderKroki();
+      document.getElementById('jobFormDrawer').classList.add('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'del') {
+      if (confirm('Bu iş emrini silmek istediğinize emin misiniz?')) {
+        store.jobs = store.jobs.filter(x => x.id !== job.id);
+        saveStore();
+        updateAllViews();
+      }
+    }
+  });
+
+  function renderVeresiyeList() {
+    const el = document.getElementById('veresiyeListContainer');
+    const debtors = store.jobs.filter(j => (j.total - j.paid) > 0);
+    if (!debtors.length) {
+      el.innerHTML = '<p class="muted">Şu anda açık veresiye bakiyesi olan müşteri bulunmuyor.</p>';
+      return;
+    }
+    el.innerHTML = debtors.map(d => {
+      const kalan = d.total - d.paid;
+      return `
+        <div class="job-card">
+          <div class="panel-header" style="margin-bottom:6px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="plate-badge">${d.plate}</span>
+              <div>
+                <strong>${d.customer}</strong>
+                <div class="muted">${d.date} • ${d.desc || ''}</div>
+              </div>
+            </div>
+            <strong style="color:var(--danger);font-size:1.1rem">${formatTL(kalan)}</strong>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-success btn-sm" data-vact="collect" data-id="${d.id}">Tahsilat Ekle</button>
+            <button class="btn btn-whatsapp btn-sm" data-vact="remind" data-id="${d.id}">WA Bakiye Hatırlat</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('veresiyeListContainer').addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const job = store.jobs.find(x => x.id === btn.dataset.id);
+    if (!job) return;
+    const kalan = job.total - job.paid;
+
+    if (btn.dataset.vact === 'collect') {
+      const val = prompt(`${job.customer} (${job.plate}) kalan borç: ${formatTL(kalan)}
+Tahsil edilen tutarı girin:`, kalan);
+      const amt = Number(val);
+      if (amt > 0) {
+        job.paid += amt;
+        saveStore();
+        updateAllViews();
+      }
+    } else if (btn.dataset.vact === 'remind') {
+      triggerWhatsApp(job.phone, `Merhaba ${job.customer}, Cello Oto Servis'te ${job.plate} plakalı aracınıza ait ${formatTL(kalan)} tutarında açık bakiyeniz bulunmaktadır. Bilginize sunar, iyi günler dileriz.`);
+    }
+  });
+
+  document.getElementById('btnSaveCash').addEventListener('click', function() {
+    const type = document.getElementById('inpCashType').value;
+    const amount = Number(document.getElementById('inpCashAmt').value) || 0;
+    const note = document.getElementById('inpCashNote').value.trim();
+    if (amount <= 0) { alert('Lütfen geçerli bir tutar girin.'); return; }
+
+    store.cash.unshift({
+      id: Date.now().toString(),
+      date: new Date().toLocaleDateString('tr-TR'),
+      type,
+      amount,
+      note: note || type
+    });
+    document.getElementById('inpCashAmt').value = '';
+    document.getElementById('inpCashNote').value = '';
+    saveStore();
+    updateAllViews();
+  });
+
+  function renderCashList() {
+    const el = document.getElementById('cashListContainer');
+    if (!store.cash.length) {
+      el.innerHTML = '<p class="muted">Henüz ekstra kasa veya sarf malzeme hareketi eklenmedi.</p>';
+      return;
+    }
+    el.innerHTML = store.cash.map(c => {
+      const clr = c.type === 'Gelir' ? 'var(--success)' : (c.type === 'Sarf' ? 'var(--info)' : 'var(--danger)');
+      const label = c.type === 'Sarf' ? 'Sarf Malzeme' : c.type;
+      return `
+        <div class="data-row">
+          <div>
+            <strong style="color:${clr}">[${label}]</strong> ${c.note}
+            <div class="muted">${c.date}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <strong style="color:${clr}">${c.type === 'Gelir' ? '+' : '-'}${formatTL(c.amount)}</strong>
+            <button class="btn btn-danger btn-sm" data-cdel="${c.id}">Sil</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('cashListContainer').addEventListener('click', function(e) {
+    if (e.target.dataset.cdel) {
+      store.cash = store.cash.filter(x => x.id !== e.target.dataset.cdel);
+      saveStore();
+      updateAllViews();
+    }
+  });
+
+  document.getElementById('selQuotePreset').addEventListener('change', function(e) {
+    if (!e.target.value) return;
+    const [n, p] = e.target.value.split('|');
+    document.getElementById('inpQuoteName').value = n;
+    document.getElementById('inpQuotePrice').value = p;
+  });
+
+  function renderQuotesList() {
+    const el = document.getElementById('quoteRowsContainer');
+    let sum = 0;
+    el.innerHTML = tempQuotes.map((q, idx) => {
+      sum += q.price;
+      return `
+        <div class="data-row">
+          <span>${q.name}</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <strong>${formatTL(q.price)}</strong>
+            <button class="btn btn-danger btn-sm" data-qrm="${idx}">Sil</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.getElementById('quoteSumDisplay').textContent = formatTL(sum);
+  }
+
+  document.getElementById('btnAddQuoteRow').addEventListener('click', function() {
+    const name = document.getElementById('inpQuoteName').value.trim();
+    const price = Number(document.getElementById('inpQuotePrice').value) || 0;
+    if (!name || price <= 0) { alert('İşlem adı ve geçerli fiyat girin.'); return; }
+    tempQuotes.push({ name, price });
+    document.getElementById('inpQuoteName').value = '';
+    document.getElementById('inpQuotePrice').value = '';
+    document.getElementById('selQuotePreset').value = '';
+    renderQuotesList();
+  });
+
+  document.getElementById('quoteRowsContainer').addEventListener('click', function(e) {
+    if (e.target.dataset.qrm !== undefined) {
+      tempQuotes.splice(Number(e.target.dataset.qrm), 1);
+      renderQuotesList();
+    }
+  });
+
+  document.getElementById('btnSendQuoteWa').addEventListener('click', function() {
+    if (!tempQuotes.length) { alert('Önce teklife kalem ekleyin.'); return; }
+    const cust = document.getElementById('inpQuoteCust').value.trim() || 'Sayın Müşterimiz';
+    const plate = document.getElementById('inpQuotePlate').value.trim().toUpperCase();
+    const phone = document.getElementById('inpQuotePhone').value.trim();
+    const total = tempQuotes.reduce((s, r) => s + r.price, 0);
+    const itemsText = tempQuotes.map(r => `• ${r.name}: ${formatTL(r.price)}`).join('\n');
+    triggerWhatsApp(phone, `*CELLO OTO SERVİS - FİYAT TEKLİFİ*\nMüşteri: ${cust}${plate ? ' (' + plate + ')' : ''}\n\n${itemsText}\n\n*Toplam Teklif Tutarı: ${formatTL(total)}*`);
+  });
+
+  document.getElementById('btnConvertQuote').addEventListener('click', function() {
+    if (!tempQuotes.length) { alert('Önce teklife kalem ekleyin.'); return; }
+    const cust = document.getElementById('inpQuoteCust').value.trim() || 'Müşteri';
+    const plate = document.getElementById('inpQuotePlate').value.trim().toUpperCase() || 'PLAKASIZ';
+    const phone = document.getElementById('inpQuotePhone').value.trim();
+    const total = tempQuotes.reduce((s, r) => s + r.price, 0);
+    const desc = tempQuotes.map(r => `${r.name} (${formatTL(r.price)})`).join(', ');
+
+    store.jobs.unshift({
+      id: Date.now().toString(),
+      date: new Date().toLocaleDateString('tr-TR'),
+      plate, car: '', customer: cust, phone, desc, total, paid: 0,
+      status: 'Bekliyor', damaged: [], beforeImg: '', afterImg: ''
+    });
+
+    tempQuotes = [];
+    renderQuotesList();
+    saveStore();
+    document.querySelector('[data-view="secJobs"]').click();
+    alert('Teklif onaylandı ve İş Emrine dönüştürüldü!');
+  });
+
+  document.getElementById('btnRunPlateSearch').addEventListener('click', function() {
+    const q = document.getElementById('inpSearchPlate').value.trim().toUpperCase();
+    const resBox = document.getElementById('plateHistoryResults');
+    if (!q) { resBox.innerHTML = '<p class="muted">Lütfen sorgulanacak plakayı yazın.</p>'; return; }
+
+    const matches = store.jobs.filter(j => (j.plate || '').toUpperCase().includes(q));
+    if (!matches.length) {
+      resBox.innerHTML = `<p class="muted"><strong>${q}</strong> plakasına ait geçmiş servis kaydı bulunamadı.</p>`;
+      return;
+    }
+
+    const totalSum = matches.reduce((s, j) => s + (j.total || 0), 0);
+    resBox.innerHTML = `
+      <div class="kpi-card" style="margin-bottom:12px">
+        <div class="kpi-label">${matches.length} Adet Geçmiş Servis Kaydı Bulundu</div>
+        <div class="kpi-val" style="color:var(--accent)">Toplam İşlem Tutarı: ${formatTL(totalSum)}</div>
+      </div>
+      ${matches.map(m => `
+        <div class="job-card">
+          <div class="panel-header" style="margin-bottom:6px">
+            <div><span class="plate-badge">${m.plate}</span> <strong>${m.customer}</strong></div>
+            <span class="muted">${m.date}</span>
+          </div>
+          <div style="font-size:0.88rem">${m.desc || '-'}</div>
+          <div class="muted" style="margin-top:5px">İşaretli Hasarlar: ${(m.damaged && m.damaged.length) ? m.damaged.join(', ') : 'Yok'}</div>
+          <div style="margin-top:6px;font-weight:700;font-size:0.85rem">Tutar: ${formatTL(m.total)} • Ödenen: ${formatTL(m.paid)}</div>
+        </div>
+      `).join('')}
+    `;
+  });
+
+  document.getElementById('btnAddStaff').addEventListener('click', function() {
+    const name = document.getElementById('inpStaffName').value.trim();
+    const daily = Number(document.getElementById('inpStaffDaily').value) || 0;
+    if (!name) return;
+    store.staff.push({ id: Date.now().toString(), name, daily, days: 0 });
+    document.getElementById('inpStaffName').value = '';
+    document.getElementById('inpStaffDaily').value = '';
+    saveStore(); updateAllViews();
+  });
+
+  function renderStaffList() {
+    const el = document.getElementById('staffListContainer');
+    if (!store.staff.length) { el.innerHTML = '<p class="muted">Kayıtlı personel bulunmuyor.</p>'; return; }
+    el.innerHTML = store.staff.map(s => `
+      <div class="data-row">
+        <div>
+          <strong>${s.name}</strong> (${formatTL(s.daily)}/gün)
+          <div class="muted">Çalışılan: <strong>${s.days} gün</strong> • Toplam Hakediş: <strong style="color:var(--success)">${formatTL(s.days * s.daily)}</strong></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-success btn-sm" data-sact="plus" data-id="${s.id}">+1 Gün</button>
+          <button class="btn btn-surface btn-sm" data-sact="zero" data-id="${s.id}">Sıfırla</button>
+          <button class="btn btn-danger btn-sm" data-sact="del" data-id="${s.id}">Sil</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('staffListContainer').addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const p = store.staff.find(x => x.id === btn.dataset.id);
+    if (!p) return;
+    if (btn.dataset.sact === 'plus') p.days += 1;
+    else if (btn.dataset.sact === 'zero') p.days = 0;
+    else if (btn.dataset.sact === 'del') store.staff = store.staff.filter(x => x.id !== p.id);
+    saveStore(); updateAllViews();
+  });
+
+  document.getElementById('btnAddStock').addEventListener('click', function() {
+    const name = document.getElementById('inpStockName').value.trim();
+    const qty = Number(document.getElementById('inpStockQty').value) || 0;
+    if (!name) return;
+    store.stock.push({ id: Date.now().toString(), name, qty });
+    document.getElementById('inpStockName').value = '';
+    document.getElementById('inpStockQty').value = '';
+    saveStore(); updateAllViews();
+  });
+
+  function renderStockList() {
+    const el = document.getElementById('stockListContainer');
+    if (!store.stock.length) { el.innerHTML = '<p class="muted">Kayıtlı stok ürünü bulunmuyor.</p>'; return; }
+    el.innerHTML = store.stock.map(s => `
+      <div class="data-row">
+        <div>
+          <strong>${s.name}</strong>
+          <div class="muted">Kalan Adet: <strong style="color:${s.qty <= 2 ? 'var(--danger)' : 'var(--text)'}">${s.qty}</strong></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-surface btn-sm" data-stact="minus" data-id="${s.id}">-1</button>
+          <button class="btn btn-accent btn-sm" data-stact="plus" data-id="${s.id}">+1</button>
+          <button class="btn btn-danger btn-sm" data-stact="del" data-id="${s.id}">Sil</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('stockListContainer').addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const item = store.stock.find(x => x.id === btn.dataset.id);
+    if (!item) return;
+    if (btn.dataset.stact === 'minus') item.qty = Math.max(0, item.qty - 1);
+    else if (btn.dataset.stact === 'plus') item.qty += 1;
+    else if (btn.dataset.stact === 'del') store.stock = store.stock.filter(x => x.id !== item.id);
+    saveStore(); updateAllViews();
+  });
+
+  document.getElementById('btnAddApp').addEventListener('click', function() {
+    const customer = document.getElementById('inpAppCust').value.trim();
+    const date = document.getElementById('inpAppDate').value;
+    const note = document.getElementById('inpAppNote').value.trim();
+    if (!customer) return;
+    store.appointments.unshift({ id: Date.now().toString(), customer, date, note });
+    document.getElementById('inpAppCust').value = '';
+    document.getElementById('inpAppDate').value = '';
+    document.getElementById('inpAppNote').value = '';
+    saveStore(); updateAllViews();
+  });
+
+  function renderAppList() {
+    const el = document.getElementById('appListContainer');
+    if (!store.appointments.length) { el.innerHTML = '<p class="muted">Kayıtlı randevu bulunmuyor.</p>'; return; }
+    el.innerHTML = store.appointments.map(a => `
+      <div class="data-row">
+        <div>
+          <strong>${a.customer}</strong>
+          <div class="muted">${a.date ? a.date.replace('T', ' ') : 'Tarih belirtilmedi'} • ${a.note || ''}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" data-adel="${a.id}">Sil</button>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('appListContainer').addEventListener('click', function(e) {
+    if (e.target.dataset.adel) {
+      store.appointments = store.appointments.filter(x => x.id !== e.target.dataset.adel);
+      saveStore(); updateAllViews();
+    }
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', function() {
+    const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cello-oto-servis-yedek-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btnImportJson').addEventListener('click', function() {
+    document.getElementById('importJsonInput').click();
+  });
+
+  document.getElementById('importJsonInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = function(ev) {
+      try {
+        store = Object.assign(store, JSON.parse(ev.target.result));
+        saveStore();
+        renderLogo();
+        updateAllViews();
+        alert('Yedek dosyası ve logonuz başarıyla yüklendi!');
+      } catch (err) {
+        alert('Geçersiz yedek dosyası.');
+      }
+    };
+    r.readAsText(file);
+  });
+
+  function updateAllViews() {
+    const activeCars = store.jobs.filter(j => j.status !== 'Bitti').length;
+    const veresiyeSum = store.jobs.reduce((s, j) => s + Math.max(0, (j.total || 0) - (j.paid || 0)), 0);
+    const jobPaidSum = store.jobs.reduce((s, j) => s + (Number(j.paid) || 0), 0);
+    const extraIncome = store.cash.filter(c => c.type === 'Gelir').reduce((s, c) => s + c.amount, 0);
+    const sarfSum = store.cash.filter(c => c.type === 'Sarf').reduce((s, c) => s + c.amount, 0);
+    const genExpense = store.cash.filter(c => c.type === 'Gider').reduce((s, c) => s + c.amount, 0);
+    const netKâr = (jobPaidSum + extraIncome) - (sarfSum + genExpense);
+
+    document.getElementById('kpiActive').textContent = activeCars;
+    document.getElementById('kpiVeresiye').textContent = formatTL(veresiyeSum);
+    document.getElementById('kpiSarf').textContent = formatTL(sarfSum);
+    document.getElementById('kpiNet').textContent = formatTL(netKâr);
+
+    renderJobsList();
+    renderVeresiyeList();
+    renderCashList();
+    renderStaffList();
+    renderStockList();
+    renderAppList();
+  }
+
+  loadStore();
+  renderLogo();
+  renderKroki();
+  updateAllViews();
+})();
+</script>
+</body>
+</html>
