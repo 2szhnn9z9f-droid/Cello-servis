@@ -50,46 +50,197 @@
     overflow-x: hidden;
   }
 
-  /* PIN KİLİT EKRANI */
+  /* AYRI GİRİŞ EKRANI & ANİMASYONLU GEÇİŞ */
   #lock-screen {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at 50% 20%, rgba(245, 166, 35, 0.12), #07080b 65%);
+    background:
+      radial-gradient(circle at 50% 18%, rgba(245, 166, 35, 0.18), transparent 45%),
+      linear-gradient(180deg, #090b10 0%, #050608 100%);
     z-index: 9999;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 24px;
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease;
   }
-  #lock-screen.hidden { display: none; }
+  #lock-screen.unlocking {
+    opacity: 0;
+    transform: scale(1.06) translateY(-18px);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+  #lock-screen.hidden {
+    display: none;
+  }
+  @keyframes lockFloatIn {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.25); }
+    50% { box-shadow: 0 0 24px 4px rgba(245, 166, 35, 0.14); }
+  }
+  @keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(16, 19, 26, 0.86);
+    border: 1px solid rgba(245, 166, 35, 0.22);
+    border-radius: 26px;
+    padding: 26px 20px 24px 20px;
+    backdrop-filter: blur(14px);
+    animation: lockFloatIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, pulseRing 3.2s ease-in-out infinite;
+  }
+  .lock-badge {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(245, 166, 35, 0.12);
+    border: 1px solid rgba(245, 166, 35, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
   .lock-logo {
-    font-size: 26px;
+    font-size: 27px;
     font-weight: 900;
     letter-spacing: -0.4px;
-    background: linear-gradient(180deg, #ffd166 0%, #f5a623 65%, #b86f06 100%);
+    background: linear-gradient(180deg, #ffe082 0%, #f5a623 65%, #b86f06 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
-  .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; text-align: center; }
-  .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
-  .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); transition: 0.15s; }
-  .pin-dot.filled { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 12px var(--gold-glow); }
-  .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
+  .lock-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 20px; text-align: center; }
+  .pin-dots { display: flex; gap: 14px; margin-bottom: 24px; }
+  .pin-dots.shake { animation: pinShake 0.36s ease; }
+  .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; }
+  .pin-dot.filled { background: var(--gold); border-color: var(--gold); transform: scale(1.15); box-shadow: 0 0 12px var(--gold-glow); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 13px; }
   .key-btn {
-    height: 76px;
+    height: 74px;
     border-radius: 50%;
-    background: rgba(24, 27, 35, 0.9);
+    background: rgba(24, 27, 35, 0.92);
     border: 1px solid rgba(255,255,255,0.09);
     color: var(--text);
     font-size: 24px;
     font-weight: 700;
     cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
   }
-  .key-btn:active { background: var(--card-2); transform: scale(0.95); }
-  .key-btn.action-key { font-size: 13px; color: var(--muted); }
-  #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
+  .key-btn:hover { border-color: rgba(245, 166, 35, 0.35); }
+  .key-btn:active { background: rgba(245, 166, 35, 0.18); transform: scale(0.92); }
+  .key-btn.action-key { font-size: 12.5px; color: var(--muted); }
+  #lock-msg { color: var(--red); font-size: 12.5px; font-weight: 600; margin-top: 14px; min-height: 18px; text-align: center; }
+
+  /* ANA UYGULAMA GİRİŞ ANİMASYONU */
+  #mainApp {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #mainApp.app-entered {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* DETAYLI ARKA PLAN: CELLO OTO TİPOGRAFİ & ATÖLYE IŞIK AĞI */
+  @keyframes bgAuraDrift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+    50% { transform: translate3d(10px, -12px, 0) scale(1.05); opacity: 1; }
+  }
+  .cello-bg-watermark {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    user-select: none;
+  }
+  .cello-bg-watermark::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    background-image:
+      radial-gradient(circle at 18% 22%, rgba(245, 166, 35, 0.11), transparent 36%),
+      radial-gradient(circle at 84% 68%, rgba(255, 209, 102, 0.08), transparent 42%),
+      linear-gradient(rgba(245, 166, 35, 0.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 166, 35, 0.032) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    animation: bgAuraDrift 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .cello-bg-watermark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, transparent 32%, rgba(7, 8, 11, 0.78) 100%);
+    pointer-events: none;
+  }
+  .cello-bg-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: clamp(32px, 8.8vw, 60px);
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-13deg);
+    line-height: 1.05;
+  }
+  .cello-bg-word-gold {
+    background: linear-gradient(180deg, rgba(255, 224, 130, 0.14) 0%, rgba(245, 166, 35, 0.065) 65%, rgba(184, 108, 4, 0.025) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px rgba(245, 166, 35, 0.07));
+  }
+  .cello-bg-word-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(245, 166, 35, 0.11);
+    letter-spacing: 6px;
+  }
+  .cello-bg-divider {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    transform: rotate(45deg);
+    border: 1px solid rgba(245, 166, 35, 0.16);
+    background: rgba(245, 166, 35, 0.05);
+    flex-shrink: 0;
+  }
+  .cello-bg-row:nth-child(even) {
+    transform: rotate(-13deg) translateX(26px);
+  }
+  #mainApp, .bottom-nav {
+    position: relative;
+    z-index: 1;
+  }
+  .bottom-nav {
+    position: fixed;
+    z-index: 900;
+  }
 
   /* HERO BANNER (GÖRSELDEKİ ÜST KISIM) */
   .hero-banner {
@@ -692,31 +843,68 @@
 </head>
 <body>
 
-  <!-- 4 HANELİ GİRİŞ KİLİT EKRANI -->
+  <!-- AYRI 4 HANELİ GİRİŞ EKRANI -->
   <div id="lock-screen">
-    <div class="lock-logo">CELLO OTO SERVİS</div>
-    <div class="lock-sub" id="lock-sub">Giriş yapmak için 4 haneli PIN kodunu girin (Varsayılan: 1453)</div>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
+    <div class="lock-card">
+      <div class="lock-badge">GÜVENLİ GİRİŞ</div>
+      <div class="lock-logo">CELLO OTO SERVİS</div>
+      <div class="lock-sub" id="lock-sub">Uygulamaya girmek için 4 haneli PIN kodunu girin (Varsayılan: 1453)</div>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="keypad">
+        <button type="button" class="key-btn" data-pin="1">1</button>
+        <button type="button" class="key-btn" data-pin="2">2</button>
+        <button type="button" class="key-btn" data-pin="3">3</button>
+        <button type="button" class="key-btn" data-pin="4">4</button>
+        <button type="button" class="key-btn" data-pin="5">5</button>
+        <button type="button" class="key-btn" data-pin="6">6</button>
+        <button type="button" class="key-btn" data-pin="7">7</button>
+        <button type="button" class="key-btn" data-pin="8">8</button>
+        <button type="button" class="key-btn" data-pin="9">9</button>
+        <button type="button" class="key-btn action-key" id="pinClear">Temizle</button>
+        <button type="button" class="key-btn" data-pin="0">0</button>
+        <button type="button" class="key-btn action-key" id="pinBack">Sil</button>
+      </div>
+      <div id="lock-msg"></div>
     </div>
-    <div class="keypad">
-      <button type="button" class="key-btn" data-pin="1">1</button>
-      <button type="button" class="key-btn" data-pin="2">2</button>
-      <button type="button" class="key-btn" data-pin="3">3</button>
-      <button type="button" class="key-btn" data-pin="4">4</button>
-      <button type="button" class="key-btn" data-pin="5">5</button>
-      <button type="button" class="key-btn" data-pin="6">6</button>
-      <button type="button" class="key-btn" data-pin="7">7</button>
-      <button type="button" class="key-btn" data-pin="8">8</button>
-      <button type="button" class="key-btn" data-pin="9">9</button>
-      <button type="button" class="key-btn action-key" id="pinClear">Temizle</button>
-      <button type="button" class="key-btn" data-pin="0">0</button>
-      <button type="button" class="key-btn action-key" id="pinBack">Sil</button>
+  </div>
+
+  <!-- DETAYLI ARKA PLAN: CELLO OTO TİPOGRAFİ & ATÖLYE AĞI -->
+  <div class="cello-bg-watermark" aria-hidden="true">
+    <div class="cello-bg-row">
+      <span class="cello-bg-word-gold">CELLO OTO</span>
+      <span class="cello-bg-divider"></span>
+      <span class="cello-bg-word-outline">CELLO OTO</span>
     </div>
-    <div id="lock-msg"></div>
+    <div class="cello-bg-row">
+      <span class="cello-bg-word-outline">CELLO OTO</span>
+      <span class="cello-bg-divider"></span>
+      <span class="cello-bg-word-gold">CELLO OTO</span>
+    </div>
+    <div class="cello-bg-row">
+      <span class="cello-bg-word-gold">CELLO OTO</span>
+      <span class="cello-bg-divider"></span>
+      <span class="cello-bg-word-outline">CELLO OTO</span>
+    </div>
+    <div class="cello-bg-row">
+      <span class="cello-bg-word-outline">CELLO OTO</span>
+      <span class="cello-bg-divider"></span>
+      <span class="cello-bg-word-gold">CELLO OTO</span>
+    </div>
+    <div class="cello-bg-row">
+      <span class="cello-bg-word-gold">CELLO OTO</span>
+      <span class="cello-bg-divider"></span>
+      <span class="cello-bg-word-outline">CELLO OTO</span>
+    </div>
+    <div class="cello-bg-row">
+      <span class="cello-bg-word-outline">CELLO OTO</span>
+      <span class="cello-bg-divider"></span>
+      <span class="cello-bg-word-gold">CELLO OTO</span>
+    </div>
   </div>
 
 <div id="mainApp">
@@ -1206,6 +1394,10 @@
         <input type="text" id="appCustomer" placeholder="Ad Soyad - 02 ABC 123">
       </div>
       <div class="form-group">
+        <label>Telefon (WhatsApp)</label>
+        <input type="tel" id="appPhone" placeholder="05xx xxx xx xx">
+      </div>
+      <div class="form-group">
         <label>Tarih &amp; Saat</label>
         <input type="datetime-local" id="appDate">
       </div>
@@ -1213,7 +1405,10 @@
         <label>İşlem Notu</label>
         <input type="text" id="appNote" placeholder="Yapılacak işlem">
       </div>
-      <button type="button" class="btn btn-success" id="btnAddApp">Randevu Kaydet</button>
+      <div class="row-actions">
+        <button type="button" class="btn btn-success" id="btnAddApp">Randevu Kaydet</button>
+        <button type="button" class="btn btn-wa" id="btnProbeAppWA">WA Mesaj Yokla</button>
+      </div>
     </div>
     <div id="appList"></div>
   </div>
@@ -1364,11 +1559,24 @@
           if (enteredPin === activePin) {
             db.auth.loggedIn = true;
             saveData();
-            document.getElementById('lock-screen').classList.add('hidden');
+            const lockEl = document.getElementById('lock-screen');
+            const appEl = document.getElementById('mainApp');
+            lockEl.classList.add('unlocking');
             enteredPin = '';
             updatePinDots();
             renderAll();
+            requestAnimationFrame(() => {
+              appEl.classList.add('app-entered');
+            });
+            setTimeout(() => {
+              lockEl.classList.add('hidden');
+              lockEl.classList.remove('unlocking');
+            }, 430);
           } else {
+            const dotsEl = document.getElementById('pin-dots');
+            dotsEl.classList.remove('shake');
+            void dotsEl.offsetWidth;
+            dotsEl.classList.add('shake');
             document.getElementById('lock-msg').textContent = 'Hatalı PIN kodu, tekrar deneyin.';
             enteredPin = '';
             updatePinDots();
@@ -1390,11 +1598,17 @@
   });
 
   function syncAuthView() {
+    const lockEl = document.getElementById('lock-screen');
+    const appEl = document.getElementById('mainApp');
     if (db.auth.loggedIn) {
-      document.getElementById('lock-screen').classList.add('hidden');
+      lockEl.classList.add('hidden');
+      lockEl.classList.remove('unlocking');
+      appEl.classList.add('app-entered');
       renderAll();
     } else {
-      document.getElementById('lock-screen').classList.remove('hidden');
+      appEl.classList.remove('app-entered');
+      lockEl.classList.remove('hidden');
+      lockEl.classList.remove('unlocking');
     }
   }
 
@@ -1992,13 +2206,33 @@
     renderAll();
   });
 
+  function buildAppWaText(customer, date, note) {
+    const dtText = date ? date.replace('T', ' ') : 'uygun zamanınızda';
+    const workText = note ? ` (${note})` : '';
+    return `Merhaba ${customer || 'değerli müşterimiz'}, Cello Oto Servis randevusu için uygun musunuz? Planlanan zaman: ${dtText}${workText}. Teyit edebilirseniz memnun oluruz.`;
+  }
+
+  document.getElementById('btnProbeAppWA').addEventListener('click', function() {
+    const customer = document.getElementById('appCustomer').value.trim();
+    const phone = document.getElementById('appPhone').value.trim();
+    const date = document.getElementById('appDate').value;
+    const note = document.getElementById('appNote').value.trim();
+    if (!phone && !customer) {
+      alert('Lütfen müşteri adı veya telefon numarası girin.');
+      return;
+    }
+    openWhatsApp(phone, buildAppWaText(customer, date, note));
+  });
+
   document.getElementById('btnAddApp').addEventListener('click', function() {
     const customer = document.getElementById('appCustomer').value.trim();
+    const phone = document.getElementById('appPhone').value.trim();
     const date = document.getElementById('appDate').value;
     const note = document.getElementById('appNote').value.trim();
     if (!customer) return;
-    db.appointments.unshift({ id: Date.now().toString(), customer, date, note });
+    db.appointments.unshift({ id: Date.now().toString(), customer, phone, date, note });
     document.getElementById('appCustomer').value = '';
+    document.getElementById('appPhone').value = '';
     document.getElementById('appDate').value = '';
     document.getElementById('appNote').value = '';
     saveData();
@@ -2009,22 +2243,34 @@
     const el = document.getElementById('appList');
     if (!db.appointments.length) { el.innerHTML = ''; return; }
     el.innerHTML = db.appointments.map(a => `
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <strong>${a.customer}</strong>
-          <div class="muted">${a.date ? a.date.replace('T', ' ') : ''} • ${a.note || ''}</div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <strong>${escapeHtml(a.customer)}</strong>
+            ${a.phone ? `<div class="muted">${escapeHtml(a.phone)}</div>` : ''}
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" data-delapp="${a.id}">Sil</button>
         </div>
-        <button type="button" class="btn btn-sm btn-danger" data-delapp="${a.id}">Sil</button>
+        <div class="muted">${a.date ? escapeHtml(a.date.replace('T', ' ')) : ''} ${a.note ? '• ' + escapeHtml(a.note) : ''}</div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-sm btn-wa" data-waapp="${a.id}">WA Mesaj Yokla</button>
+        </div>
       </div>
     `).join('');
   }
 
   document.getElementById('appList').addEventListener('click', function(e) {
     const btn = e.target.closest('button');
-    if (!btn || !btn.dataset.delapp) return;
-    db.appointments = db.appointments.filter(x => x.id !== btn.dataset.delapp);
-    saveData();
-    renderAll();
+    if (!btn) return;
+    if (btn.dataset.delapp) {
+      db.appointments = db.appointments.filter(x => x.id !== btn.dataset.delapp);
+      saveData();
+      renderAll();
+    } else if (btn.dataset.waapp) {
+      const appItem = db.appointments.find(x => x.id === btn.dataset.waapp);
+      if (!appItem) return;
+      openWhatsApp(appItem.phone, buildAppWaText(appItem.customer, appItem.date, appItem.note));
+    }
   });
 
   document.getElementById('btnExport').addEventListener('click', function() {
