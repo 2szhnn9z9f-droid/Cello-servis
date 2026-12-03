@@ -866,6 +866,72 @@
     height: 100%;
     display: block;
   }
+  /* CELLO OTO YAPAY ZEKA ASİSTANI */
+  .ai-card {
+    background: linear-gradient(155deg, rgba(24, 27, 37, 0.96) 0%, rgba(11, 13, 18, 0.99) 100%);
+    border: 1px solid rgba(245, 166, 35, 0.32);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+  .ai-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .ai-chip {
+    background: rgba(245, 166, 35, 0.12);
+    border: 1px solid rgba(245, 166, 35, 0.32);
+    color: #ffd88a;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.16s ease;
+  }
+  .ai-chip:active {
+    transform: scale(0.94);
+    background: rgba(245, 166, 35, 0.24);
+  }
+  .ai-response-box {
+    background: rgba(8, 10, 15, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #eef1f6;
+    white-space: pre-line;
+    margin-top: 10px;
+  }
+  .ai-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .ai-input-row input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 11px;
+  }
 
 
   .cello-chat-card {
@@ -1178,6 +1244,7 @@
     <button type="button" class="tab-btn" data-tab="tab-puantaj">Çalışan Puantaj</button>
     <button type="button" class="tab-btn" data-tab="tab-stok">Malzeme Stoğu</button>
     <button type="button" class="tab-btn" data-tab="tab-randevu">Randevular</button>
+    <button type="button" class="tab-btn" data-tab="tab-ai">🤖 Akıllı Asistan</button>
     <button type="button" class="tab-next-btn" id="btnNextTab" title="Sonraki Sekme">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
     </button>
@@ -1611,6 +1678,37 @@
       </div>
     </div>
     <div id="appList"></div>
+  </div>
+
+  <!-- 9. AKILLI YAPAY ZEKA ASİSTANI -->
+  <div id="tab-ai" class="section">
+    <div class="ai-card">
+      <div class="ai-header">
+        <div class="ai-badge">
+          <span>🤖</span>
+          <span>Cello Oto Akıllı Asistan</span>
+        </div>
+        <span class="muted">Canlı Kasa &amp; İş Verisi</span>
+      </div>
+
+      <p class="muted" style="margin-bottom:10px">
+        Açık veresiyeleri, kasa/sarf durumunu, stokları veya hazır teklif/WhatsApp mesajlarını anında analiz eder ve taslak çıkarır.
+      </p>
+
+      <div class="ai-quick-chips" id="aiQuickChips">
+        <button type="button" class="ai-chip" data-ai="ozet">📊 Kasa &amp; Veresiye Özeti</button>
+        <button type="button" class="ai-chip" data-ai="tahsilat">💸 Tahsilat Önceliği</button>
+        <button type="button" class="ai-chip" data-ai="teklif">💬 Hazır Teklif &amp; WA Metni</button>
+        <button type="button" class="ai-chip" data-ai="stok">📦 Stok Kontrolü</button>
+      </div>
+
+      <div class="ai-input-row">
+        <input type="text" id="aiPromptInput" placeholder="Örn: Açık veresiyeleri özetle veya pasta cila teklif metni yaz...">
+        <button type="button" class="btn btn-success" id="btnAiAsk">Sor</button>
+      </div>
+
+      <div class="ai-response-box" id="aiResponseBox">Asistan hazır. Yukarıdaki hazır butonlara basabilir veya dilediğin soruyu yazabilirsin.</div>
+    </div>
   </div>
 </div>
 
@@ -2718,7 +2816,76 @@
     renderStaff();
     renderStock();
     renderAppointments();
+    if (document.getElementById('aiResponseBox')?.textContent === 'Asistan hazır. Yukarıdaki hazır butonlara basabilir veya dilediğin soruyu yazabilirsin.') {
+      runAiPrompt('ozet');
+    }
   }
+  function buildAiAssistantReply(rawPrompt) {
+    const q = String(rawPrompt || '').trim().toLowerCase();
+    const activeCars = (db.jobs || []).filter(j => j.status !== 'Bitti');
+    const debtors = (db.jobs || []).filter(j => (Number(j.total) || 0) - (Number(j.paid) || 0) > 0)
+      .sort((a, b) => ((Number(b.total) || 0) - (Number(b.paid) || 0)) - ((Number(a.total) || 0) - (Number(a.paid) || 0)));
+    const veresiyeTotal = debtors.reduce((s, j) => s + Math.max(0, (Number(j.total) || 0) - (Number(j.paid) || 0)), 0);
+    const jobPaidTotal = (db.jobs || []).reduce((s, j) => s + (Number(j.paid) || 0), 0);
+    const extraIncome = (db.cash || []).filter(c => c.type === 'Gelir').reduce((s, c) => s + (Number(c.amount) || 0), 0);
+    const sarfTotal = (db.cash || []).filter(c => c.type === 'Sarf').reduce((s, c) => s + (Number(c.amount) || 0), 0);
+    const otherExpense = (db.cash || []).filter(c => c.type === 'Gider').reduce((s, c) => s + (Number(c.amount) || 0), 0);
+    const netProfit = (jobPaidTotal + extraIncome) - (sarfTotal + otherExpense);
+
+    if (q.includes('tahsilat') || q.includes('borç') || q.includes('veresiye')) {
+      if (!debtors.length) {
+        return `Şu an açık veresiye kaydı bulunmuyor. Tüm iş emirleri tahsil edilmiş durumda.`;
+      }
+      const topList = debtors.slice(0, 5).map((d, idx) => {
+        const kalan = Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0));
+        return `${idx + 1}. ${d.plate} - ${d.customer}: ${fmtMoney(kalan)} kalan (${d.date})`;
+      }).join('\n');
+      return `Toplam Açık Veresiye: ${fmtMoney(veresiyeTotal)} (${debtors.length} kayıt)\n\nÖncelikli Tahsilat Listesi:\n${topList}`;
+    }
+
+    if (q.includes('stok') || q.includes('malzeme') || q.includes('pasta') || q.includes('seramik')) {
+      if (!db.stock || !db.stock.length) {
+        return `Malzeme stoğunda henüz kayıtlı ürün yok. Sarf malzeme gideri toplamı: ${fmtMoney(sarfTotal)}.`;
+      }
+      const lowStock = db.stock.filter(s => (Number(s.qty) || 0) <= 2);
+      const allLines = db.stock.map(s => `• ${s.name}: ${s.qty} adet`).join('\n');
+      const warn = lowStock.length
+        ? `\n\nKritik / Azalan Stok (≤2 adet): ${lowStock.map(s => s.name + ' (' + s.qty + ')').join(', ')}`
+        : '\n\nKritik stok uyarısı yok.';
+      return `Mevcut Stok Durumu:\n${allLines}${warn}`;
+    }
+
+    if (q.includes('teklif') || q.includes('whatsapp') || q.includes('wa') || q.includes('fiyat')) {
+      return `Hazır WhatsApp Teklif Taslağı:\n\n"Merhaba, aracınız için Cello Oto Servis (boyasız göçük düzeltme, kaporta, pasta cila ve seramik kaplama) fiyat çalışmamız hazırdır. Detay ve randevu için dönüş sağlayabilirsiniz."`;
+    }
+
+    return `Cello Oto Servis Canlı Durum Özeti:\n• İçerideki Araç: ${activeCars.length} adet\n• Açık Veresiye: ${fmtMoney(veresiyeTotal)}\n• Sarf Malzeme Gideri: ${fmtMoney(sarfTotal)}\n• Genel Gider: ${fmtMoney(otherExpense)}\n• Net Kasa Kârı: ${fmtMoney(netProfit)}`;
+  }
+
+  function runAiPrompt(customText) {
+    const inp = document.getElementById('aiPromptInput');
+    const box = document.getElementById('aiResponseBox');
+    if (!box) return;
+    const text = customText !== undefined ? customText : (inp ? inp.value.trim() : '');
+    if (inp && customText !== undefined) inp.value = customText;
+    box.textContent = buildAiAssistantReply(text || 'ozet');
+  }
+
+  document.getElementById('btnAiAsk')?.addEventListener('click', function() {
+    runAiPrompt();
+  });
+  document.getElementById('aiPromptInput')?.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runAiPrompt();
+    }
+  });
+  document.getElementById('aiQuickChips')?.addEventListener('click', function(e) {
+    const chip = e.target.closest('.ai-chip');
+    if (!chip) return;
+    runAiPrompt(chip.dataset.ai || 'ozet');
+  });
+
 
 
   const FB_CHAT_URL = FIREBASE_BASE + '/cello_live_chat.json';
