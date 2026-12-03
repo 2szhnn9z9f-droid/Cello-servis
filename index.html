@@ -130,10 +130,14 @@
   .pin-dots.shake { animation: pinShake 0.36s ease; }
   .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; }
   .pin-dot.filled { background: var(--gold); border-color: var(--gold); transform: scale(1.15); box-shadow: 0 0 12px var(--gold-glow); }
-  .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 13px; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 74px); gap: 13px; position: relative; z-index: 10; pointer-events: auto; }
   .key-btn {
     height: 74px;
     border-radius: 50%;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: auto;
     background: rgba(24, 27, 35, 0.92);
     border: 1px solid rgba(255,255,255,0.09);
     color: var(--text);
@@ -1739,6 +1743,10 @@
       </div>
 
       <div class="ai-response-box" id="aiResponseBox">API anahtarını yukarı girip "Kaydet" dediğinde gerçek yapay zeka yanıtları burada görünür. (Anahtar girilmezse canlı dükkan verilerinden yerel özet çıkarır.)</div>
+      <div class="row-actions" style="margin-top:8px">
+        <button type="button" class="btn btn-sm btn-secondary" id="btnCopyAiReply">Yanıtı Kopyala</button>
+        <button type="button" class="btn btn-sm btn-wa" id="btnWaAiReply">WhatsApp'ta Paylaş</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1899,41 +1907,46 @@
     });
   }
 
+  function handlePinDigit(digit) {
+    if (enteredPin.length >= 4) return;
+    enteredPin += String(digit);
+    document.getElementById('lock-msg').textContent = '';
+    updatePinDots();
+    if (enteredPin.length === 4) {
+      setTimeout(() => {
+        if (enteredPin === activePin) {
+          db.auth.loggedIn = true;
+          saveData();
+          const lockEl = document.getElementById('lock-screen');
+          const appEl = document.getElementById('mainApp');
+          lockEl.classList.add('unlocking');
+          enteredPin = '';
+          updatePinDots();
+          renderAll();
+          requestAnimationFrame(() => {
+            appEl.classList.add('app-entered');
+          });
+          setTimeout(() => {
+            lockEl.classList.add('hidden');
+            lockEl.classList.remove('unlocking');
+          }, 430);
+        } else {
+          const dotsEl = document.getElementById('pin-dots');
+          dotsEl.classList.remove('shake');
+          void dotsEl.offsetWidth;
+          dotsEl.classList.add('shake');
+          document.getElementById('lock-msg').textContent = 'Hatalı PIN kodu, tekrar deneyin.';
+          enteredPin = '';
+          updatePinDots();
+        }
+      }, 120);
+    }
+  }
+
   document.querySelectorAll('#lock-screen .key-btn[data-pin]').forEach(btn => {
-    btn.addEventListener('click', function() {
-      if (enteredPin.length >= 4) return;
-      enteredPin += this.dataset.pin;
-      document.getElementById('lock-msg').textContent = '';
-      updatePinDots();
-      if (enteredPin.length === 4) {
-        setTimeout(() => {
-          if (enteredPin === activePin) {
-            db.auth.loggedIn = true;
-            saveData();
-            const lockEl = document.getElementById('lock-screen');
-            const appEl = document.getElementById('mainApp');
-            lockEl.classList.add('unlocking');
-            enteredPin = '';
-            updatePinDots();
-            renderAll();
-            requestAnimationFrame(() => {
-              appEl.classList.add('app-entered');
-            });
-            setTimeout(() => {
-              lockEl.classList.add('hidden');
-              lockEl.classList.remove('unlocking');
-            }, 430);
-          } else {
-            const dotsEl = document.getElementById('pin-dots');
-            dotsEl.classList.remove('shake');
-            void dotsEl.offsetWidth;
-            dotsEl.classList.add('shake');
-            document.getElementById('lock-msg').textContent = 'Hatalı PIN kodu, tekrar deneyin.';
-            enteredPin = '';
-            updatePinDots();
-          }
-        }, 120);
-      }
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      handlePinDigit(this.dataset.pin);
     });
   });
 
@@ -2957,8 +2970,7 @@ ${contextText}`;
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message || 'Gemini API hatası');
       const parts = data?.candidates?.[0]?.content?.parts || [];
-      return parts.map(p => p.text || '').join('
-').trim() || 'Boş yanıt döndü.';
+      return parts.map(p => p.text || '').join('\n').trim() || 'Boş yanıt döndü.';
     }
   }
 
@@ -3002,6 +3014,17 @@ ${buildShopContextSummary()}`;
     const chip = e.target.closest('.ai-chip');
     if (!chip) return;
     runAiPrompt(chip.dataset.ai || 'Bu ayki kasa ve veresiye durumumu analiz et.');
+  });
+  document.getElementById('btnCopyAiReply')?.addEventListener('click', function() {
+    const txt = document.getElementById('aiResponseBox')?.textContent || '';
+    if (!txt) return;
+    navigator.clipboard?.writeText(txt);
+    alert('Yanıt kopyalandı.');
+  });
+  document.getElementById('btnWaAiReply')?.addEventListener('click', function() {
+    const txt = document.getElementById('aiResponseBox')?.textContent || '';
+    if (!txt) return;
+    openWhatsApp('', txt);
   });
 
 
