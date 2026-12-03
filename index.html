@@ -866,10 +866,10 @@
     height: 100%;
     display: block;
   }
-  /* CELLO OTO YAPAY ZEKA ASİSTANI */
+  /* GERÇEK YAPAY ZEKA (LLM API + CANLI VERİ BAĞLAMI) */
   .ai-card {
     background: linear-gradient(155deg, rgba(24, 27, 37, 0.96) 0%, rgba(11, 13, 18, 0.99) 100%);
-    border: 1px solid rgba(245, 166, 35, 0.32);
+    border: 1px solid rgba(245, 166, 35, 0.34);
     border-radius: 16px;
     padding: 14px;
     margin-bottom: 12px;
@@ -888,6 +888,24 @@
     font-size: 14px;
     font-weight: 800;
     color: var(--gold);
+  }
+  .ai-settings-box {
+    background: rgba(10, 12, 18, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .ai-settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .ai-settings-box input, .ai-settings-box select {
+    padding: 8px 10px;
+    font-size: 12px;
+    border-radius: 9px;
   }
   .ai-quick-chips {
     display: flex;
@@ -911,12 +929,12 @@
     background: rgba(245, 166, 35, 0.24);
   }
   .ai-response-box {
-    background: rgba(8, 10, 15, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(8, 10, 15, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 11px 12px;
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: #eef1f6;
     white-space: pre-line;
     margin-top: 10px;
@@ -1680,34 +1698,47 @@
     <div id="appList"></div>
   </div>
 
-  <!-- 9. AKILLI YAPAY ZEKA ASİSTANI -->
+  <!-- 9. GERÇEK YAPAY ZEKA ASİSTANI (API DESTEKLİ) -->
   <div id="tab-ai" class="section">
     <div class="ai-card">
       <div class="ai-header">
         <div class="ai-badge">
-          <span>🤖</span>
-          <span>Cello Oto Akıllı Asistan</span>
+          <span>✨</span>
+          <span>Cello Oto Gerçek YZ</span>
         </div>
-        <span class="muted">Canlı Kasa &amp; İş Verisi</span>
+        <span class="muted" id="aiModeBadge">API Bağlantısı Bekliyor</span>
       </div>
 
-      <p class="muted" style="margin-bottom:10px">
-        Açık veresiyeleri, kasa/sarf durumunu, stokları veya hazır teklif/WhatsApp mesajlarını anında analiz eder ve taslak çıkarır.
-      </p>
+      <div class="ai-settings-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="font-size:12px;color:var(--gold)">YZ API Ayarı (Gemini / OpenAI Uyumlu)</strong>
+          <button type="button" class="btn btn-sm btn-secondary" id="btnSaveAiKey">Kaydet</button>
+        </div>
+        <div class="ai-settings-grid">
+          <select id="aiProviderSelect">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI / Uyumlu Endpoint</option>
+          </select>
+          <input type="password" id="aiApiKeyInput" placeholder="API Anahtarı (AIza... / sk-...)">
+        </div>
+        <div class="form-group" style="margin-top:8px;margin-bottom:0">
+          <input type="text" id="aiModelInput" placeholder="Model (Örn: gemini-2.5-flash veya gpt-4o-mini)">
+        </div>
+      </div>
 
       <div class="ai-quick-chips" id="aiQuickChips">
-        <button type="button" class="ai-chip" data-ai="ozet">📊 Kasa &amp; Veresiye Özeti</button>
-        <button type="button" class="ai-chip" data-ai="tahsilat">💸 Tahsilat Önceliği</button>
-        <button type="button" class="ai-chip" data-ai="teklif">💬 Hazır Teklif &amp; WA Metni</button>
-        <button type="button" class="ai-chip" data-ai="stok">📦 Stok Kontrolü</button>
+        <button type="button" class="ai-chip" data-ai="Bu ayki kasa, veresiye ve sarf durumumu analiz et ve 3 net aksiyon öner.">📊 Kasa &amp; Veresiye Analizi</button>
+        <button type="button" class="ai-chip" data-ai="Açık veresiyedeki müşterilere kibar ama net WhatsApp tahsilat hatırlatma mesajı yaz.">💬 Tahsilat Mesajı Yaz</button>
+        <button type="button" class="ai-chip" data-ai="Boyasız göçük düzeltme, pasta cila ve seramik kaplama için profesyonel müşteri teklif metni hazırla.">🛠️ Hizmet Teklifi Yaz</button>
+        <button type="button" class="ai-chip" data-ai="Stok ve sarf giderlerime göre dikkat etmem gereken noktaları özetle.">📦 Stok &amp; Sarf Yorumu</button>
       </div>
 
       <div class="ai-input-row">
-        <input type="text" id="aiPromptInput" placeholder="Örn: Açık veresiyeleri özetle veya pasta cila teklif metni yaz...">
-        <button type="button" class="btn btn-success" id="btnAiAsk">Sor</button>
+        <input type="text" id="aiPromptInput" placeholder="Gerçek yapay zekaya dilediğin soruyu veya işi yaz...">
+        <button type="button" class="btn btn-success" id="btnAiAsk">Gönder</button>
       </div>
 
-      <div class="ai-response-box" id="aiResponseBox">Asistan hazır. Yukarıdaki hazır butonlara basabilir veya dilediğin soruyu yazabilirsin.</div>
+      <div class="ai-response-box" id="aiResponseBox">API anahtarını yukarı girip "Kaydet" dediğinde gerçek yapay zeka yanıtları burada görünür. (Anahtar girilmezse canlı dükkan verilerinden yerel özet çıkarır.)</div>
     </div>
   </div>
 </div>
@@ -2820,55 +2851,142 @@
       runAiPrompt('ozet');
     }
   }
-  function buildAiAssistantReply(rawPrompt) {
-    const q = String(rawPrompt || '').trim().toLowerCase();
+  const AI_CFG_KEY = 'cello_real_ai_cfg_v1';
+  let aiCfg = { provider: 'gemini', apiKey: '', model: 'gemini-2.5-flash' };
+  try {
+    const savedAi = JSON.parse(localStorage.getItem(AI_CFG_KEY) || '{}');
+    aiCfg = Object.assign(aiCfg, savedAi || {});
+  } catch (e) {}
+
+  const aiProviderEl = document.getElementById('aiProviderSelect');
+  const aiKeyEl = document.getElementById('aiApiKeyInput');
+  const aiModelEl = document.getElementById('aiModelInput');
+  if (aiProviderEl) aiProviderEl.value = aiCfg.provider || 'gemini';
+  if (aiKeyEl) aiKeyEl.value = aiCfg.apiKey || '';
+  if (aiModelEl) aiModelEl.value = aiCfg.model || (aiCfg.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+
+  function updateAiBadge() {
+    const badge = document.getElementById('aiModeBadge');
+    if (!badge) return;
+    if (aiCfg.apiKey && aiCfg.apiKey.trim().length > 6) {
+      badge.textContent = `${aiCfg.provider.toUpperCase()} • ${aiCfg.model}`;
+      badge.style.color = 'var(--success)';
+    } else {
+      badge.textContent = 'API Anahtarı Girilmedi (Yerel Özet)';
+      badge.style.color = 'var(--muted)';
+    }
+  }
+  updateAiBadge();
+
+  document.getElementById('btnSaveAiKey')?.addEventListener('click', function() {
+    const prov = aiProviderEl ? aiProviderEl.value : 'gemini';
+    const key = aiKeyEl ? aiKeyEl.value.trim() : '';
+    const defaultModel = prov === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash';
+    const mdl = (aiModelEl && aiModelEl.value.trim()) ? aiModelEl.value.trim() : defaultModel;
+    aiCfg = { provider: prov, apiKey: key, model: mdl };
+    if (aiModelEl) aiModelEl.value = mdl;
+    localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg));
+    updateAiBadge();
+    alert('Yapay zeka ayarları kaydedildi.');
+  });
+
+  function buildShopContextSummary() {
     const activeCars = (db.jobs || []).filter(j => j.status !== 'Bitti');
     const debtors = (db.jobs || []).filter(j => (Number(j.total) || 0) - (Number(j.paid) || 0) > 0)
-      .sort((a, b) => ((Number(b.total) || 0) - (Number(b.paid) || 0)) - ((Number(a.total) || 0) - (Number(a.paid) || 0)));
-    const veresiyeTotal = debtors.reduce((s, j) => s + Math.max(0, (Number(j.total) || 0) - (Number(j.paid) || 0)), 0);
+      .map(d => ({
+        plate: d.plate,
+        customer: d.customer,
+        remaining: Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0)),
+        desc: d.desc || ''
+      }));
+    const veresiyeTotal = debtors.reduce((s, d) => s + d.remaining, 0);
     const jobPaidTotal = (db.jobs || []).reduce((s, j) => s + (Number(j.paid) || 0), 0);
     const extraIncome = (db.cash || []).filter(c => c.type === 'Gelir').reduce((s, c) => s + (Number(c.amount) || 0), 0);
     const sarfTotal = (db.cash || []).filter(c => c.type === 'Sarf').reduce((s, c) => s + (Number(c.amount) || 0), 0);
     const otherExpense = (db.cash || []).filter(c => c.type === 'Gider').reduce((s, c) => s + (Number(c.amount) || 0), 0);
     const netProfit = (jobPaidTotal + extraIncome) - (sarfTotal + otherExpense);
+    const stockSummary = (db.stock || []).map(s => `${s.name}: ${s.qty} adet`).join(', ') || 'Kayıt yok';
 
-    if (q.includes('tahsilat') || q.includes('borç') || q.includes('veresiye')) {
-      if (!debtors.length) {
-        return `Şu an açık veresiye kaydı bulunmuyor. Tüm iş emirleri tahsil edilmiş durumda.`;
-      }
-      const topList = debtors.slice(0, 5).map((d, idx) => {
-        const kalan = Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0));
-        return `${idx + 1}. ${d.plate} - ${d.customer}: ${fmtMoney(kalan)} kalan (${d.date})`;
-      }).join('\n');
-      return `Toplam Açık Veresiye: ${fmtMoney(veresiyeTotal)} (${debtors.length} kayıt)\n\nÖncelikli Tahsilat Listesi:\n${topList}`;
-    }
-
-    if (q.includes('stok') || q.includes('malzeme') || q.includes('pasta') || q.includes('seramik')) {
-      if (!db.stock || !db.stock.length) {
-        return `Malzeme stoğunda henüz kayıtlı ürün yok. Sarf malzeme gideri toplamı: ${fmtMoney(sarfTotal)}.`;
-      }
-      const lowStock = db.stock.filter(s => (Number(s.qty) || 0) <= 2);
-      const allLines = db.stock.map(s => `• ${s.name}: ${s.qty} adet`).join('\n');
-      const warn = lowStock.length
-        ? `\n\nKritik / Azalan Stok (≤2 adet): ${lowStock.map(s => s.name + ' (' + s.qty + ')').join(', ')}`
-        : '\n\nKritik stok uyarısı yok.';
-      return `Mevcut Stok Durumu:\n${allLines}${warn}`;
-    }
-
-    if (q.includes('teklif') || q.includes('whatsapp') || q.includes('wa') || q.includes('fiyat')) {
-      return `Hazır WhatsApp Teklif Taslağı:\n\n"Merhaba, aracınız için Cello Oto Servis (boyasız göçük düzeltme, kaporta, pasta cila ve seramik kaplama) fiyat çalışmamız hazırdır. Detay ve randevu için dönüş sağlayabilirsiniz."`;
-    }
-
-    return `Cello Oto Servis Canlı Durum Özeti:\n• İçerideki Araç: ${activeCars.length} adet\n• Açık Veresiye: ${fmtMoney(veresiyeTotal)}\n• Sarf Malzeme Gideri: ${fmtMoney(sarfTotal)}\n• Genel Gider: ${fmtMoney(otherExpense)}\n• Net Kasa Kârı: ${fmtMoney(netProfit)}`;
+    return `Dükkan: Cello Oto Servis (kaporta, boyasız göçük düzeltme, pasta cila, seramik kaplama).
+İçerideki Araç: ${activeCars.length}
+Toplam İş Emri: ${(db.jobs || []).length}
+Tahsil Edilen İş Ödemeleri: ${fmtMoney(jobPaidTotal)}
+Ekstra Gelir: ${fmtMoney(extraIncome)}
+Sarf Malzeme Gideri: ${fmtMoney(sarfTotal)}
+Genel Gider: ${fmtMoney(otherExpense)}
+Net Kasa Kârı: ${fmtMoney(netProfit)}
+Açık Veresiye Toplamı: ${fmtMoney(veresiyeTotal)} (${debtors.length} kişi: ${debtors.slice(0, 6).map(x => `${x.plate} ${x.customer} ${fmtMoney(x.remaining)}`).join(' | ') || 'Yok'})
+Stok: ${stockSummary}`;
   }
 
-  function runAiPrompt(customText) {
+  async function callRealLlmApi(userPrompt) {
+    const contextText = buildShopContextSummary();
+    const systemPrompt = `Sen Cello Oto Servis için çalışan pratik, net ve Türkçe yanıt veren bir yapay zeka işletme asistanısın. Aşağıdaki canlı dükkan verilerini dikkate alarak yanıtla:
+${contextText}`;
+
+    if (aiCfg.provider === 'openai') {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + aiCfg.apiKey.trim()
+        },
+        body: JSON.stringify({
+          model: aiCfg.model || 'gpt-4o-mini',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.6
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'OpenAI API hatası');
+      return data?.choices?.[0]?.message?.content || 'Boş yanıt döndü.';
+    } else {
+      const modelName = encodeURIComponent(aiCfg.model || 'gemini-2.5-flash');
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(aiCfg.apiKey.trim())}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'Gemini API hatası');
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      return parts.map(p => p.text || '').join('
+').trim() || 'Boş yanıt döndü.';
+    }
+  }
+
+  async function runAiPrompt(customText) {
     const inp = document.getElementById('aiPromptInput');
     const box = document.getElementById('aiResponseBox');
     if (!box) return;
-    const text = customText !== undefined ? customText : (inp ? inp.value.trim() : '');
+    const text = (customText !== undefined ? customText : (inp ? inp.value.trim() : '')).trim();
+    if (!text) return;
     if (inp && customText !== undefined) inp.value = customText;
-    box.textContent = buildAiAssistantReply(text || 'ozet');
+
+    if (!aiCfg.apiKey || aiCfg.apiKey.trim().length < 6) {
+      box.textContent = `Yerel Özet (Gerçek LLM API anahtarı girilmedi):
+
+${buildShopContextSummary()}`;
+      return;
+    }
+
+    box.textContent = 'Yapay zeka yanıt hazırlıyor...';
+    try {
+      const reply = await callRealLlmApi(text);
+      box.textContent = reply;
+    } catch (err) {
+      box.textContent = `API Bağlantı Hatası: ${err.message || err}
+
+Canlı Dükkan Özeti:
+${buildShopContextSummary()}`;
+    }
   }
 
   document.getElementById('btnAiAsk')?.addEventListener('click', function() {
@@ -2883,7 +3001,7 @@
   document.getElementById('aiQuickChips')?.addEventListener('click', function(e) {
     const chip = e.target.closest('.ai-chip');
     if (!chip) return;
-    runAiPrompt(chip.dataset.ai || 'ozet');
+    runAiPrompt(chip.dataset.ai || 'Bu ayki kasa ve veresiye durumumu analiz et.');
   });
 
 
