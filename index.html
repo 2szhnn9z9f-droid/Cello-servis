@@ -1727,6 +1727,7 @@
         </div>
         <div class="form-group" style="margin-top:8px;margin-bottom:0">
           <select id="aiModelPresetSelect" style="margin-bottom:6px">
+            <option value="gemini-3.5-flash-lite">Hazır Model: gemini-3.5-flash-lite</option>
             <option value="gemini-2.5-flash">Hazır Model: gemini-2.5-flash</option>
             <option value="gemini-2.5-pro">Hazır Model: gemini-2.5-pro</option>
             <option value="gemini-2.0-flash">Hazır Model: gemini-2.0-flash</option>
@@ -2871,7 +2872,7 @@
     }
   }
   const AI_CFG_KEY = 'cello_real_ai_cfg_v1';
-  let aiCfg = { provider: 'gemini', apiKey: '', model: 'gemini-2.5-flash' };
+  let aiCfg = { provider: 'gemini', apiKey: '', model: 'gemini-3.5-flash-lite' };
   try {
     const savedAi = JSON.parse(localStorage.getItem(AI_CFG_KEY) || '{}');
     aiCfg = Object.assign(aiCfg, savedAi || {});
@@ -2882,7 +2883,7 @@
   const aiModelEl = document.getElementById('aiModelInput');
   if (aiProviderEl) aiProviderEl.value = aiCfg.provider || 'gemini';
   if (aiKeyEl) aiKeyEl.value = aiCfg.apiKey || '';
-  if (aiModelEl) aiModelEl.value = aiCfg.model || (aiCfg.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+  if (aiModelEl) aiModelEl.value = aiCfg.model || (aiCfg.provider === 'openai' ? 'gpt-4o-mini' : 'gemini-3.5-flash-lite');
 
   function updateAiBadge() {
     const badge = document.getElementById('aiModeBadge');
@@ -2912,7 +2913,7 @@
   document.getElementById('btnSaveAiKey')?.addEventListener('click', function() {
     const prov = aiProviderEl ? aiProviderEl.value : 'gemini';
     const key = aiKeyEl ? aiKeyEl.value.trim() : '';
-    const defaultModel = prov === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash';
+    const defaultModel = prov === 'openai' ? 'gpt-4o-mini' : 'gemini-3.5-flash-lite';
     let mdl = (aiModelEl && aiModelEl.value.trim()) ? aiModelEl.value.trim() : defaultModel;
     if (mdl.toLowerCase() === 'gemini') mdl = defaultModel;
     aiCfg = { provider: prov, apiKey: key, model: mdl };
@@ -2979,7 +2980,7 @@ ${contextText}`;
       if (!res.ok) throw new Error(data?.error?.message || 'OpenAI API hatası');
       return data?.choices?.[0]?.message?.content || 'Boş yanıt döndü.';
     } else {
-      const modelName = encodeURIComponent(aiCfg.model || 'gemini-2.5-flash');
+      const modelName = encodeURIComponent(aiCfg.model || 'gemini-3.5-flash-lite');
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(aiCfg.apiKey.trim())}`;
       const res = await fetch(endpoint, {
         method: 'POST',
