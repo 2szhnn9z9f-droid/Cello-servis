@@ -5,98 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CELLO OTO SERVİS - İş & Veresiye Takip</title>
 <style>
-  :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #f97316;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --border: #334155;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 15px; padding-bottom: 80px; }
-  
-  header {
-    display: flex; justify-content: space-between; align-items: center;
-    background: var(--card); padding: 15px; border-radius: 12px;
-    border: 1px solid var(--border); margin-bottom: 15px; flex-wrap: wrap; gap: 10px;
-  }
-  header h1 { font-size: 1.2rem; color: var(--primary); }
-  
-  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 15px; }
-  .tab-btn {
-    background: var(--card); color: var(--text); border: 1px solid var(--border);
-    padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
-    white-space: nowrap; font-size: 0.85rem;
-  }
-  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-  
-  .section { display: none; }
-  .section.active { display: block; }
-  
-  .grid-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
-  @media(min-width: 600px) { .grid-summary { grid-template-columns: repeat(4, 1fr); } }
-  .stat-box { background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
-  .stat-box .label { font-size: 0.75rem; color: var(--muted); }
-  .stat-box .val { font-size: 1.15rem; font-weight: bold; margin-top: 4px; }
-  
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 12px; }
-  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .plate { background: #fff; color: #000; font-weight: 800; padding: 3px 8px; border-radius: 4px; border-left: 4px solid #1d4ed8; font-size: 0.9rem; }
-  .status { font-size: 0.75rem; padding: 3px 8px; border-radius: 20px; font-weight: bold; }
-  .st-bekliyor { background: rgba(249,115,22,0.2); color: #fb923c; }
-  .st-islemde { background: rgba(59,130,246,0.2); color: #60a5fa; }
-  .st-bitti { background: rgba(34,197,94,0.2); color: #4ade80; }
-  
-  .btn { background: var(--primary); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 5px; }
-  .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
-  .btn-success { background: var(--success); }
-  .btn-danger { background: var(--danger); }
-  .btn-secondary { background: #475569; }
-  .btn-wa { background: #25d366; color: #000; }
-  
-  .form-group { margin-bottom: 12px; }
-  .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-  input, select, textarea {
-    width: 100%; background: var(--bg); border: 1px solid var(--border);
-    color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.9rem;
-  }
-  
-  .kroki-wrap { display: flex; flex-direction: column; align-items: center; background: var(--bg); padding: 10px; border-radius: 10px; border: 1px solid var(--border); }
-  .car-svg { width: 200px; height: 300px; cursor: pointer; }
-  .car-part { fill: #334155; stroke: #94a3b8; stroke-width: 1.5; transition: 0.2s; }
-  .car-part.damaged { fill: rgba(239, 68, 68, 0.65); stroke: #ef4444; }
-  .part-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; justify-content: center; }
-  .part-tag { background: rgba(239,68,68,0.2); border: 1px solid var(--danger); color: #fca5a5; padding: 2px 8px; border-radius: 5px; font-size: 0.75rem; }
-  
-  .photo-preview { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-  .photo-box { flex: 1; min-width: 120px; background: var(--bg); padding: 6px; border-radius: 8px; border: 1px dashed var(--border); text-align: center; }
-  .photo-box img { max-width: 100%; max-height: 120px; border-radius: 6px; margin-top: 5px; }
-  
-  .alert-box { background: rgba(249,115,22,0.15); border: 1px solid var(--primary); color: #fed7aa; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; margin-top: 6px; display: none; }
-  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .muted { color: var(--muted); font-size: 0.8rem; }
-</style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242e;
+      --border: #2b313e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --orange: #f59e0b;
+      --orange-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --primary: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: env(safe-area-inset-top) 14px 90px 14px; max-width: 540px; margin: 0 auto; }
+
+    /* PIN KİLİT EKRANI */
+    #lock-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    #lock-screen.hidden { display: none; }
+    .lock-logo { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .lock-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; text-align: center; }
+    .pin-dots { display: flex; gap: 14px; margin-bottom: 28px; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border); transition: 0.15s; }
+    .pin-dot.filled { background: var(--red); border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.5); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
+    .key-btn {
+      height: 76px; border-radius: 50%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 24px; font-weight: 700; cursor: pointer;
+    }
+    .key-btn:active { background: var(--card-2); transform: scale(0.95); }
+    .key-btn.action-key { font-size: 14px; color: var(--muted); }
+    #lock-msg { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 16px; min-height: 18px; }
+
+    /* ANA EKRAN */
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    header h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: var(--text); }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); cursor: pointer; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--red); }
+    .lock-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .grid-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .stat-box .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-box .val { font-size: 19px; font-weight: 800; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+    .plate { background: #fff; color: #111; font-weight: 800; padding: 2px 6px; border-radius: 4px; border-left: 4px solid #1d4ed8; font-size: 11px; }
+    .status { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
+    .st-bekliyor { background: var(--orange-bg); color: var(--orange); }
+    .st-islemde { background: rgba(59, 130, 246, 0.16); color: var(--blue); }
+    .st-bitti { background: var(--green-bg); color: var(--green); }
+
+    .btn { background: var(--blue); color: #fff; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border);
+      color: var(--text); padding: 11px; border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn { flex: 0 0 auto; white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .kroki-wrap { display: flex; flex-direction: column; align-items: center; background: var(--card-2); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
+    .car-svg { width: 190px; height: 285px; cursor: pointer; }
+    .car-part { fill: #2b313e; stroke: #9ca3af; stroke-width: 1.5; transition: 0.15s; }
+    .car-part.damaged { fill: rgba(239, 68, 68, 0.55); stroke: var(--red); }
+    .part-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; justify-content: center; }
+    .part-tag { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.35); color: var(--red); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+
+    .photo-preview { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .photo-box { flex: 1; min-width: 120px; background: var(--card-2); padding: 8px; border-radius: 10px; border: 1px dashed var(--border); text-align: center; }
+    .photo-box img { max-width: 100%; max-height: 120px; border-radius: 8px; margin-top: 5px; }
+
+    .alert-box { background: var(--orange-bg); border: 1px solid rgba(245,158,11,0.4); color: var(--orange); padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-top: 6px; display: none; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sub-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+    .list-divider { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .list-divider:last-child { border-bottom: none; }
+    .quote-total-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  </style>
 </head>
 <body>
 
-<div id="loginBox" class="card" style="max-width:380px;margin:40px auto">
-  <h2 style="color:var(--primary);margin-bottom:8px">CELLO OTO SERVİS</h2>
-  <p class="muted" style="margin-bottom:12px">Panel girişi</p>
-  <div class="form-group">
-    <label>Kullanıcı Adı</label>
-    <input type="text" id="loginUser" value="cello">
+  <!-- 4 HANELİ GİRİŞ KİLİT EKRANI (index2.html TEMASI) -->
+  <div id="lock-screen">
+    <div class="lock-logo">CELLO OTO SERVİS</div>
+    <div class="lock-sub" id="lock-sub">Giriş yapmak için 4 haneli PIN kodunu girin (Varsayılan: 1453)</div>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+    <div class="keypad">
+      <button type="button" class="key-btn" data-pin="1">1</button>
+      <button type="button" class="key-btn" data-pin="2">2</button>
+      <button type="button" class="key-btn" data-pin="3">3</button>
+      <button type="button" class="key-btn" data-pin="4">4</button>
+      <button type="button" class="key-btn" data-pin="5">5</button>
+      <button type="button" class="key-btn" data-pin="6">6</button>
+      <button type="button" class="key-btn" data-pin="7">7</button>
+      <button type="button" class="key-btn" data-pin="8">8</button>
+      <button type="button" class="key-btn" data-pin="9">9</button>
+      <button type="button" class="key-btn action-key" id="pinClear">Temizle</button>
+      <button type="button" class="key-btn" data-pin="0">0</button>
+      <button type="button" class="key-btn action-key" id="pinBack">Sil</button>
+    </div>
+    <div id="lock-msg"></div>
   </div>
-  <div class="form-group">
-    <label>Şifre</label>
-    <input type="password" id="loginPass" placeholder="1234">
-  </div>
-  <button class="btn" id="btnLogin" style="width:100%;justify-content:center">Giriş Yap</button>
-</div>
 
-<div id="mainApp" style="display:none">
+<div id="mainApp">
   <header>
     <div>
       <h1>CELLO OTO SERVİS</h1>
@@ -104,7 +149,7 @@
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn btn-sm btn-secondary" id="btnExport">Yedek Al</button>
       <button class="btn btn-sm btn-secondary" id="btnImport">Yükle</button>
-      <button class="btn btn-sm btn-danger" id="btnLogout">Çıkış</button>
+      <button class="lock-icon-btn" id="btnLogout">Kilitle</button>
       <input type="file" id="importFile" accept=".json" style="display:none">
     </div>
   </header>
@@ -170,7 +215,7 @@
         <label>Yapılacak İşlemler &amp; Not</label>
         <textarea id="jobDesc" rows="2" placeholder="Yapılacak işlemleri yazın..."></textarea>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="sub-grid-2">
         <div class="form-group">
           <label>Toplam Tutar (₺)</label>
           <input type="number" id="jobTotal" placeholder="0">
@@ -291,7 +336,7 @@
           <option value="Lokal Kaporta Düzeltme|2500">Lokal Kaporta Düzeltme - 2.500 ₺</option>
         </select>
       </div>
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+      <div class="sub-grid-3">
         <div class="form-group">
           <label>İşlem Adı</label>
           <input type="text" id="quoteItemName" placeholder="İşlem">
@@ -303,7 +348,7 @@
       </div>
       <button class="btn btn-sm" id="btnAddQuoteItem" style="margin-bottom:12px">+ Kalem Ekle</button>
       <div id="quoteItemsList"></div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div class="quote-total-bar">
         <strong>Toplam Teklif:</strong>
         <strong style="font-size:1.2rem;color:var(--success)" id="quoteTotalVal">0 ₺</strong>
       </div>
@@ -339,7 +384,7 @@
   <div id="tab-puantaj" class="section">
     <div class="card">
       <h3 style="margin-bottom:10px;color:var(--primary)">Çalışan &amp; Çırak Puantaj</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="sub-grid-2">
         <div class="form-group">
           <label>Çalışan Adı</label>
           <input type="text" id="staffName" placeholder="Ad Soyad">
@@ -358,7 +403,7 @@
   <div id="tab-stok" class="section">
     <div class="card">
       <h3 style="margin-bottom:10px;color:var(--primary)">Malzeme Stoğu</h3>
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+      <div class="sub-grid-3">
         <div class="form-group">
           <label>Malzeme Adı</label>
           <input type="text" id="stockName" placeholder="Örn: Seramik Kaplama">
@@ -429,7 +474,49 @@
     }
   }
 
-  function saveData() {
+
+  const FIREBASE_BASE = 'https://cello-app-a1150-default-rtdb.firebaseio.com';
+  const FB_DATA_URL = FIREBASE_BASE + '/cello_full_app.json';
+  const FB_PIN_URL = FIREBASE_BASE + '/settings/pin.json';
+
+  async function syncCloudNow() {
+    try {
+      const [pinRes, appRes] = await Promise.all([
+        fetch(FB_PIN_URL + '?t=' + Date.now()),
+        fetch(FB_DATA_URL + '?t=' + Date.now())
+      ]);
+      if (pinRes.ok) {
+        const pinVal = await pinRes.json();
+        if (pinVal && /^\d{4}$/.test(String(pinVal))) {
+          activePin = String(pinVal);
+          localStorage.setItem(PIN_KEY, activePin);
+        }
+      }
+      if (appRes.ok) {
+        const cloudApp = await appRes.json();
+        if (cloudApp && typeof cloudApp === 'object') {
+          const wasLoggedIn = db.auth.loggedIn;
+          db = Object.assign(db, cloudApp);
+          db.auth.loggedIn = wasLoggedIn;
+          saveData(false);
+          renderAll();
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function pushCloudNow() {
+    try {
+      const payload = Object.assign({}, db, { auth: { user: db.auth.user, pass: db.auth.pass, loggedIn: false } });
+      await fetch(FB_DATA_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
+
+  function saveData(pushCloud = true) {
     const serialized = JSON.stringify(db);
     memoryFallback = serialized;
     try {
@@ -437,6 +524,7 @@
     } catch (err) {
       alert('Tarayıcı hafızası doldu! Lütfen "Yedek Al" ile verilerinizi indirin.');
     }
+    if (pushCloud) pushCloudNow();
   }
 
   function fmtMoney(n) {
@@ -457,31 +545,66 @@
     window.open(url, '_blank');
   }
 
+
+  const PIN_KEY = 'cello_pin_v1';
+  let activePin = localStorage.getItem(PIN_KEY) || '1453';
+  let enteredPin = '';
+
+  function updatePinDots() {
+    document.querySelectorAll('#pin-dots .pin-dot').forEach((d, idx) => {
+      d.classList.toggle('filled', idx < enteredPin.length);
+    });
+  }
+
+  document.querySelectorAll('#lock-screen .key-btn[data-pin]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      if (enteredPin.length >= 4) return;
+      enteredPin += this.dataset.pin;
+      document.getElementById('lock-msg').textContent = '';
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        setTimeout(() => {
+          if (enteredPin === activePin) {
+            db.auth.loggedIn = true;
+            saveData();
+            document.getElementById('lock-screen').classList.add('hidden');
+            enteredPin = '';
+            updatePinDots();
+            renderAll();
+          } else {
+            document.getElementById('lock-msg').textContent = 'Hatalı PIN kodu, tekrar deneyin.';
+            enteredPin = '';
+            updatePinDots();
+          }
+        }, 120);
+      }
+    });
+  });
+
+  document.getElementById('pinClear').addEventListener('click', function() {
+    enteredPin = '';
+    document.getElementById('lock-msg').textContent = '';
+    updatePinDots();
+  });
+
+  document.getElementById('pinBack').addEventListener('click', function() {
+    enteredPin = enteredPin.slice(0, -1);
+    updatePinDots();
+  });
+
   function syncAuthView() {
     if (db.auth.loggedIn) {
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('mainApp').style.display = 'block';
+      document.getElementById('lock-screen').classList.add('hidden');
       renderAll();
     } else {
-      document.getElementById('loginBox').style.display = 'block';
-      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('lock-screen').classList.remove('hidden');
     }
   }
 
-  document.getElementById('btnLogin').addEventListener('click', function() {
-    const u = document.getElementById('loginUser').value.trim();
-    const p = document.getElementById('loginPass').value;
-    if (u === db.auth.user && p === db.auth.pass) {
-      db.auth.loggedIn = true;
-      saveData();
-      syncAuthView();
-    } else {
-      alert('Kullanıcı adı veya şifre hatalı!');
-    }
-  });
-
   document.getElementById('btnLogout').addEventListener('click', function() {
     db.auth.loggedIn = false;
+    enteredPin = '';
+    updatePinDots();
     saveData();
     syncAuthView();
   });
@@ -787,8 +910,7 @@
     const kalan = job.total - job.paid;
 
     if (btn.dataset.vaction === 'pay') {
-      const inputVal = prompt(`${job.customer} kalan borç: ${fmtMoney(kalan)}
-Tahsil edilen tutarı girin:`, kalan);
+      const inputVal = prompt(`${job.customer} kalan borç: ${fmtMoney(kalan)}\nTahsil edilen tutarı girin:`, kalan);
       const amount = Number(inputVal);
       if (amount > 0) {
         job.paid += amount;
@@ -827,7 +949,7 @@ Tahsil edilen tutarı girin:`, kalan);
     el.innerHTML = db.cash.map(c => {
       const color = c.type === 'Gelir' ? 'var(--success)' : (c.type === 'Sarf' ? '#60a5fa' : 'var(--danger)');
       return `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div class="list-divider">
           <div>
             <strong style="color:${color}">[${c.type}]</strong> ${c.note}
             <div class="muted">${c.date}</div>
@@ -862,7 +984,7 @@ Tahsil edilen tutarı girin:`, kalan);
     el.innerHTML = quoteItems.map((item, idx) => {
       total += item.price;
       return `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
+        <div class="list-divider">
           <span>${item.name}</span>
           <div style="display:flex;align-items:center;gap:8px">
             <strong>${fmtMoney(item.price)}</strong>
@@ -1129,6 +1251,8 @@ Tahsil edilen tutarı girin:`, kalan);
   loadData();
   renderKrokiSelection();
   syncAuthView();
+  syncCloudNow();
+  setInterval(syncCloudNow, 12000);
 })();
 </script>
 </body>
